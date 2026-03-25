@@ -2,984 +2,773 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#ff4d1c">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Brahmastra">
-<meta name="description" content="Your complete GATE CS 2027 preparation app">
+<meta name="apple-mobile-web-app-title" content="GATE 2027">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>GATE Brahmastra · CS 2027</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<title>GATE CS 2027 — Study Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-:root{
-  --bg:#f0ede8;--s1:#ffffff;--s2:#f7f5f2;--s3:#ede9e3;
-  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
-  --fire:#e8400c;--fire2:#ff6635;--cyan:#0070cc;--gold:#b06b00;
-  --green:#1a7f5a;--red:#cc2338;--purple:#5b3fcc;
-  --text:#1a1612;--text2:#5a5248;--text3:#9e9690;
-  --ff-h:'Bebas Neue',sans-serif;--ff-b:'Outfit',sans-serif;--ff-m:'JetBrains Mono',monospace;
-  --nav:60px;--top:52px;--r:14px;
-  --shadow:0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.05);
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --white: #ffffff;
+  --bg: #f4f2ef;
+  --card: #ffffff;
+  --border: #e5e2dd;
+  --border2: #ccc9c3;
+  --p1: #2563eb;
+  --p2: #16a34a;
+  --p3: #d97706;
+  --p4: #9333ea;
+  --text: #1c1917;
+  --text2: #57534e;
+  --text3: #a8a29e;
+  --green: #16a34a;
+  --red: #dc2626;
+  --f: 'Plus Jakarta Sans', sans-serif;
+  --fm: 'JetBrains Mono', monospace;
+  --r: 12px;
+  --sh: 0 1px 3px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
 }
-html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--ff-b);color:var(--text);}
-#app{display:flex;flex-direction:column;height:100%;}
+body { font-family: var(--f); background: var(--bg); color: var(--text); min-height: 100vh; -webkit-text-size-adjust: 100%; }
 
-/* ── SYNC STATUS BAR ── */
-.sync-bar{
-  position:fixed;top:0;left:0;right:0;height:3px;z-index:999;
-  background:transparent;transition:background .3s;
+/* HEADER */
+.header { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 16px; position: sticky; top: 0; z-index: 100; box-shadow: var(--sh); }
+.header-inner { max-width: 860px; margin: 0 auto; height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; white-space: nowrap; }
+.brand span { color: var(--p1); }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.hstats { display: flex; gap: 16px; }
+.hstat-val { font-family: var(--fm); font-size: 14px; font-weight: 500; color: var(--text); }
+.hstat-lbl { font-size: 10px; color: var(--text3); }
+.days-pill { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 20px; padding: 4px 11px; font-family: var(--fm); font-size: 11px; color: var(--p1); white-space: nowrap; }
+
+/* CONTAINER */
+.wrap { max-width: 860px; margin: 0 auto; padding: 16px 14px 80px; }
+
+/* OVERALL BAR */
+.overall { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); padding: 13px 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 14px; box-shadow: var(--sh); }
+.ob-label { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.ob-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.ob-fill { height: 100%; border-radius: 4px; background: var(--p1); transition: width .5s ease; }
+.ob-pct { font-family: var(--fm); font-size: 13px; font-weight: 500; white-space: nowrap; }
+
+/* PHASE TABS */
+.phase-tabs { display: flex; gap: 7px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.phase-tabs::-webkit-scrollbar { display: none; }
+.ptab { flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 20px; border: 1.5px solid var(--border2); background: var(--white); font-size: 12px; font-weight: 600; color: var(--text2); cursor: pointer; transition: all .15s; user-select: none; white-space: nowrap; }
+.ptab:hover { border-color: var(--text2); color: var(--text); }
+.ptab.on { color: #fff; border-color: transparent; }
+.ptab[data-p="1"].on { background: var(--p1); }
+.ptab[data-p="2"].on { background: var(--p2); }
+.ptab[data-p="3"].on { background: var(--p3); }
+.ptab[data-p="4"].on { background: var(--p4); }
+.ptab-pct { font-family: var(--fm); font-size: 10px; opacity: .75; }
+
+/* PHASE INFO CARD */
+.phase-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--sh); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pc-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; color: white; margin-bottom: 4px; }
+.pc-title { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
+.pc-dur { font-size: 12px; color: var(--text2); }
+.pc-right { text-align: right; flex-shrink: 0; }
+.pc-pct { font-family: var(--fm); font-size: 22px; font-weight: 500; line-height: 1; }
+.pc-sub { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.pc-bar { width: 80px; height: 5px; background: var(--border); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+.pc-bar-fill { height: 100%; border-radius: 3px; transition: width .5s ease; }
+
+/* TOOLBAR */
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.search { flex: 1; padding: 9px 13px; border: 1.5px solid var(--border2); border-radius: 8px; font-family: var(--f); font-size: 14px; color: var(--text); background: var(--white); outline: none; }
+.search:focus { border-color: var(--p1); }
+.search::placeholder { color: var(--text3); }
+.add-btn { padding: 9px 15px; background: var(--text); color: white; border: none; border-radius: 8px; font-family: var(--f); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.add-btn:hover { opacity: .85; }
+
+/* SUBJECT */
+.subj-wrap { margin-bottom: 10px; }
+.subj-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--white); border: 1px solid var(--border); border-radius: var(--r); cursor: pointer; user-select: none; transition: all .15s; box-shadow: var(--sh); }
+.subj-head:hover { border-color: var(--border2); }
+.subj-head.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: transparent; box-shadow: none; }
+.subj-icon { font-size: 17px; flex-shrink: 0; }
+.subj-name { font-size: 14px; font-weight: 700; flex: 1; }
+.subj-meta { font-size: 11px; color: var(--text3); font-family: var(--fm); }
+.ring { width: 34px; height: 34px; flex-shrink: 0; position: relative; }
+.ring svg { width: 34px; height: 34px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 3; }
+.ring .rb { stroke: var(--border); }
+.ring .rf { stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+.ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--fm); font-size: 8px; font-weight: 500; color: var(--text2); }
+.chevron { color: var(--text3); font-size: 11px; transition: transform .2s; flex-shrink: 0; }
+.subj-head.open .chevron { transform: rotate(180deg); }
+
+/* TOPICS */
+.topics-body { background: var(--white); border: 1px solid var(--border); border-top: none; border-bottom-left-radius: var(--r); border-bottom-right-radius: var(--r); box-shadow: var(--sh); overflow: hidden; display: none; }
+.topics-body.open { display: block; }
+
+/* TOPIC ITEM */
+.topic { border-bottom: 1px solid var(--border); }
+.topic:last-child { border-bottom: none; }
+.topic-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; cursor: pointer; transition: background .1s; }
+.topic-head:hover { background: #fafaf9; }
+.expand-btn { width: 16px; height: 16px; border: none; background: none; color: var(--text3); font-size: 12px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: transform .2s; padding: 0; line-height: 1; }
+.expand-btn.open { transform: rotate(90deg); }
+.topic-name { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; line-height: 1.3; }
+.topic-name.struck { text-decoration: line-through; color: var(--text3); }
+
+/* CHECK PILLS */
+.checks { display: flex; gap: 4px; align-items: center; }
+.cpill { display: flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 10px; border: 1.5px solid var(--border2); background: var(--bg); font-size: 10px; font-weight: 600; color: var(--text3); cursor: pointer; transition: all .15s; white-space: nowrap; user-select: none; line-height: 1; }
+.cpill:hover { border-color: var(--green); color: var(--green); }
+.cpill.on { background: #f0fdf4; border-color: #86efac; color: var(--green); }
+.cpill .ci { font-size: 10px; }
+
+.tdel { width: 20px; height: 20px; border: none; background: none; color: var(--text3); font-size: 13px; cursor: pointer; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: all .15s; opacity: 0; padding: 0; }
+.topic-head:hover .tdel { opacity: 1; }
+.tdel:hover { background: #fee2e2; color: var(--red); }
+
+/* SUBTOPICS */
+.sub-wrap { display: none; background: #fafaf9; border-top: 1px solid var(--border); padding: 8px 14px 10px 38px; }
+.sub-wrap.open { display: block; }
+
+.sub-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.sub-item:last-child { border-bottom: none; }
+.sub-chk { width: 16px; height: 16px; border: 2px solid var(--border2); border-radius: 3px; flex-shrink: 0; margin-top: 2px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 9px; color: transparent; transition: all .15s; background: var(--white); }
+.sub-chk.on { background: var(--green); border-color: var(--green); color: white; }
+.sub-content { flex: 1; min-width: 0; }
+.sub-name { font-size: 13px; color: var(--text); line-height: 1.4; font-weight: 500; }
+.sub-name.struck { text-decoration: line-through; color: var(--text3); }
+.sub-ref { display: inline-flex; align-items: center; gap: 3px; margin-top: 3px; font-size: 11px; color: var(--p1); text-decoration: none; font-weight: 500; }
+.sub-ref:hover { text-decoration: underline; }
+.sub-del { border: none; background: none; color: var(--text3); font-size: 12px; cursor: pointer; padding: 0; opacity: 0; transition: opacity .15s; flex-shrink: 0; margin-top: 2px; }
+.sub-item:hover .sub-del { opacity: 1; }
+.sub-del:hover { color: var(--red); }
+
+.add-sub-row { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border2); }
+.add-sub-in { flex: 1; padding: 6px 10px; border: 1.5px solid var(--border2); border-radius: 6px; font-family: var(--f); font-size: 12px; color: var(--text); background: var(--white); outline: none; min-width: 0; }
+.add-sub-in:focus { border-color: var(--p1); }
+.add-sub-in::placeholder { color: var(--text3); }
+.add-sub-btn { padding: 6px 10px; background: var(--text); color: white; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+/* MODAL */
+.modal-ov { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 500; align-items: center; justify-content: center; padding: 20px; }
+.modal-ov.open { display: flex; }
+.modal { background: var(--white); border-radius: 16px; padding: 22px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,.15); animation: mi .2s ease; }
+@keyframes mi { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-title { font-size: 17px; font-weight: 800; margin-bottom: 14px; }
+.mf { margin-bottom: 11px; }
+.ml { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 4px; display: block; }
+.mi2, .ms2 { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border2); border-radius: 8px; font-family: var(--f); font-size: 14px; color: var(--text); background: var(--white); outline: none; }
+.mi2:focus, .ms2:focus { border-color: var(--p1); }
+.modal-acts { display: flex; gap: 8px; margin-top: 14px; }
+.m-cancel { flex: 1; padding: 10px; border: 1.5px solid var(--border2); border-radius: 8px; background: var(--white); font-family: var(--f); font-size: 14px; font-weight: 600; color: var(--text2); cursor: pointer; }
+.m-save { flex: 2; padding: 10px; border: none; border-radius: 8px; background: var(--text); font-family: var(--f); font-size: 14px; font-weight: 600; color: white; cursor: pointer; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 40px 20px; color: var(--text3); }
+.empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+/* RESPONSIVE */
+@media (max-width: 580px) {
+  .hstats { display: none; }
+  .checks .cpill span:not(.ci) { display: none; }
+  .cpill { padding: 3px 5px; }
+  .sub-wrap { padding-left: 28px; }
 }
-.sync-bar.syncing{background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:sweep 1.2s infinite;}
-.sync-bar.synced{background:var(--green);animation:fade 1s ease .5s forwards;}
-.sync-bar.error{background:var(--red);}
-@keyframes sweep{0%{background-position:-200px 0}100%{background-position:200px 0}}
-@keyframes fade{to{opacity:0}}
-
-/* ── TOAST ── */
-.toast{
-  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
-  background:var(--text);border:1px solid rgba(0,0,0,0.15);border-radius:20px;
-  padding:8px 18px;font-size:12px;color:#fff;
-  opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;
-  pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,0.15);
+@media (min-width: 680px) {
+  .wrap { padding: 20px 20px 80px; }
 }
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
-
-/* ── TOPBAR ── */
-.topbar{flex-shrink:0;background:var(--s1);border-bottom:1px solid var(--border);height:var(--top);padding:0 14px;display:flex;align-items:center;justify-content:space-between;z-index:200;box-shadow:var(--shadow);}
-.logo{font-family:var(--ff-h);font-size:20px;letter-spacing:1px;color:var(--text);}
-.logo span{color:var(--fire);}
-.topbar-right{display:flex;align-items:center;gap:8px;}
-.xp-pill{background:var(--s3);border:1px solid var(--border2);border-radius:20px;padding:4px 10px;font-family:var(--ff-m);font-size:11px;color:var(--gold);display:flex;align-items:center;gap:5px;}
-.xp-pill .sep{color:var(--text3);}
-.xp-pill .sr{color:var(--fire);}
-.cd-badge{display:none;background:rgba(232,64,12,.1);border:1px solid rgba(232,64,12,.25);border-radius:8px;padding:3px 9px;font-family:var(--ff-m);font-size:10px;color:var(--fire);}
-.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);transition:background .3s;flex-shrink:0;}
-.sync-dot.online{background:var(--green);}
-.sync-dot.syncing{background:var(--gold);animation:pulse .8s infinite;}
-.sync-dot.error{background:var(--red);}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-
-/* ── LAYOUT ── */
-.layout{flex:1;display:flex;overflow:hidden;min-height:0;}
-.sidebar{width:195px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--border);display:none;flex-direction:column;overflow-y:auto;padding:10px 0;box-shadow:var(--shadow);}
-.ngl{font-family:var(--ff-m);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;padding:10px 15px 3px;}
-.ni{display:flex;align-items:center;gap:9px;padding:9px 15px;cursor:pointer;border-left:2px solid transparent;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s;user-select:none;}
-.ni:hover{color:var(--text);background:var(--s2);}
-.ni.on{color:var(--fire);border-left-color:var(--fire);background:rgba(232,64,12,.07);}
-.ni .ic{font-size:15px;width:18px;text-align:center;}
-.scd{margin:auto 12px 12px;background:var(--s2);border:1px solid var(--border2);border-radius:10px;padding:12px;text-align:center;}
-.scd-d{font-family:var(--ff-h);font-size:34px;color:var(--fire);line-height:1;}
-.scd-l{font-family:var(--ff-m);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
-
-/* ── CONTENT ── */
-.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
-.page{display:none;padding:14px;animation:fu .2s ease;}
-.page.on{display:block;}
-@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-
-/* ── BOTTOM NAV ── */
-.bnav{flex-shrink:0;background:var(--s1);border-top:1px solid var(--border);height:var(--nav);display:flex;z-index:200;box-shadow:0 -2px 12px rgba(0,0,0,0.06);}
-.bni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--text3);font-size:10px;font-weight:500;border-top:2px solid transparent;transition:all .15s;user-select:none;padding:0 2px;}
-.bni .bi{font-size:19px;line-height:1;}
-.bni.on{color:var(--fire);border-top-color:var(--fire);background:rgba(232,64,12,.04);}
-
-/* ── SHARED ── */
-.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--shadow);}
-.ct{font-family:var(--ff-h);font-size:13px;letter-spacing:1px;margin-bottom:13px;display:flex;align-items:center;gap:7px;color:var(--text);}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;font-family:var(--ff-b);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;}
-.btn-f{background:var(--fire);color:#fff;box-shadow:0 2px 8px rgba(232,64,12,.3);}.btn-f:hover{background:var(--fire2);}
-.btn-g{background:var(--s3);color:var(--text2);border:1px solid var(--border2);}.btn-g:hover{color:var(--text);background:var(--bg);}
-.btn-sm{padding:7px 12px;font-size:12px;border-radius:8px;}
-.btn-w{width:100%;}
-.tag{display:inline-block;font-family:var(--ff-m);font-size:9px;padding:2px 7px;border-radius:4px;}
-.tf{color:var(--fire);background:rgba(232,64,12,.1);border:1px solid rgba(232,64,12,.2);}
-.tc{color:var(--cyan);background:rgba(0,112,204,.08);border:1px solid rgba(0,112,204,.2);}
-.tg{color:var(--gold);background:rgba(176,107,0,.1);border:1px solid rgba(176,107,0,.2);}
-.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-.st{font-family:var(--ff-h);font-size:19px;letter-spacing:1px;color:var(--text);}
-
-/* ── HERO ── */
-.hero{background:linear-gradient(135deg,#fff5f2,#fff8f0);border:1px solid rgba(232,64,12,.15);border-radius:var(--r);padding:18px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:0 2px 16px rgba(232,64,12,.08);}
-.hero::after{content:'';position:absolute;right:-30px;top:-30px;width:150px;height:150px;background:radial-gradient(circle,rgba(232,64,12,.12),transparent 70%);pointer-events:none;}
-.he{font-family:var(--ff-m);font-size:9px;color:var(--fire);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
-.ht{font-family:var(--ff-h);font-size:28px;letter-spacing:1px;line-height:1.1;margin-bottom:5px;color:var(--text);}
-.ht span{color:var(--fire);}
-.hs{font-size:12px;color:var(--text2);line-height:1.5;}
-
-/* ── STATS ── */
-.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;}
-.sc2{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px;box-shadow:var(--shadow);}
-.si{font-size:17px;margin-bottom:5px;}.sv{font-family:var(--ff-h);font-size:28px;line-height:1;color:var(--text);}.sl{font-size:11px;color:var(--text2);margin-top:1px;}
-
-/* ── PROGRESS BARS ── */
-.pr{display:flex;align-items:center;gap:7px;margin-bottom:9px;}
-.pn{font-size:11px;color:var(--text2);min-width:100px;flex-shrink:0;}
-.pb{flex:1;height:6px;background:var(--s3);border-radius:3px;overflow:hidden;}
-.pf{height:100%;border-radius:3px;transition:width .8s ease;}
-.pp{font-family:var(--ff-m);font-size:9px;color:var(--text3);min-width:25px;text-align:right;}
-
-/* ── TASKS ── */
-.ti{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;}
-.ti:last-child{border-bottom:none;}
-.tc3{width:20px;height:20px;border:2px solid var(--border2);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .2s;color:transparent;}
-.ti.dn .tc3{background:var(--green);border-color:var(--green);color:#fff;}
-.tt{font-size:13px;color:var(--text);flex:1;line-height:1.3;}
-.ti.dn .tt{text-decoration:line-through;color:var(--text3);}
-.tp{font-family:var(--ff-m);font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(232,64,12,.1);color:var(--fire);flex-shrink:0;border:1px solid rgba(232,64,12,.2);}
-
-/* ── BAR CHART ── */
-.bc{display:flex;align-items:flex-end;gap:5px;height:65px;padding-bottom:18px;}
-.bcb{flex:1;background:var(--fire);border-radius:4px 4px 0 0;opacity:.5;position:relative;transition:opacity .2s;min-height:4px;}
-.bcb:hover{opacity:.85;}
-.bcb span{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-family:var(--ff-m);font-size:8px;color:var(--text3);white-space:nowrap;}
-
-/* ── SUBJECTS ── */
-.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
-.scard{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden;box-shadow:var(--shadow);}
-.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;opacity:0;transition:opacity .2s;}
-.scard:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,0.1);}
-.scard:hover::before{opacity:1;}
-.sci{font-size:22px;margin-bottom:7px;}
-.scn{font-family:var(--ff-h);font-size:13px;letter-spacing:.5px;margin-bottom:2px;color:var(--text);}
-.scm{font-family:var(--ff-m);font-size:9px;color:var(--text3);margin-bottom:9px;}
-.scp{height:4px;background:var(--s3);border-radius:2px;overflow:hidden;margin-bottom:3px;}
-.scf{height:100%;border-radius:2px;}
-.scpc{font-family:var(--ff-m);font-size:9px;color:var(--text3);}
-.bk{display:inline-flex;align-items:center;gap:5px;font-family:var(--ff-m);font-size:10px;color:var(--text3);cursor:pointer;background:none;border:none;margin-bottom:12px;transition:color .15s;}
-.bk:hover{color:var(--fire);}
-.tlist{display:flex;flex-direction:column;gap:7px;}
-.topi{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:12px 13px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow);}
-.topi:hover{border-color:var(--border2);background:var(--s2);box-shadow:0 2px 12px rgba(0,0,0,0.08);}
-.tdot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
-.tdot.dn{background:rgba(26,127,90,.12);color:var(--green);}
-.tdot.td{background:var(--s3);color:var(--text3);}
-.tn{font-size:13px;color:var(--text);flex:1;}
-
-/* ── PRACTICE ── */
-.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px;}
-.mc{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px 10px;cursor:pointer;text-align:center;transition:all .18s;box-shadow:var(--shadow);}
-.mc:hover{border-color:rgba(0,112,204,.3);box-shadow:0 4px 20px rgba(0,112,204,.1);transform:translateY(-1px);}
-.mci{font-size:26px;margin-bottom:7px;}
-.mcn{font-family:var(--ff-h);font-size:13px;letter-spacing:.5px;margin-bottom:3px;color:var(--text);}
-.mcd{font-size:11px;color:var(--text3);line-height:1.4;}
-.qcard{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:11px;box-shadow:var(--shadow);}
-.qm{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;align-items:center;}
-.qn{font-family:var(--ff-m);font-size:10px;color:var(--text3);margin-left:auto;}
-.qt{font-size:15px;line-height:1.8;color:var(--text);margin-bottom:16px;font-weight:500;}
-.qt code{background:var(--s3);padding:1px 5px;border-radius:4px;font-family:var(--ff-m);font-size:12px;color:var(--cyan);}
-.opts{display:flex;flex-direction:column;gap:8px;}
-.opt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:2px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;user-select:none;background:var(--s2);}
-.opt:hover{border-color:rgba(91,63,204,.3);background:#f3f1ff;}
-.opt.sel{border-color:var(--purple);background:#ede9ff;}
-.opt.ok{border-color:var(--green);background:#f0fdf7;}
-.opt.no{border-color:var(--red);background:#fff3f4;}
-.ol{width:22px;height:22px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-family:var(--ff-m);font-size:10px;color:var(--text2);flex-shrink:0;font-weight:700;}
-.otx{font-size:13px;color:var(--text);line-height:1.5;flex:1;}
-.exp{display:none;background:#f0fdf7;border:1.5px solid rgba(26,127,90,.25);border-radius:10px;padding:14px;margin-top:10px;}
-.exp.on{display:block;}
-.exl{font-family:var(--ff-m);font-size:9px;color:var(--green);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
-.ext{font-size:13px;color:#1a3a2a;line-height:1.7;}
-.qacts{display:flex;gap:7px;margin-top:4px;flex-wrap:wrap;}
-.qacts .btn{flex:1;min-width:80px;}
-.sbar{display:flex;gap:14px;align-items:center;background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:9px;box-shadow:var(--shadow);}
-.snum{font-family:var(--ff-h);font-size:22px;line-height:1;}
-.snl{font-family:var(--ff-m);font-size:9px;color:var(--text3);text-transform:uppercase;}
-.stip{font-size:11px;color:var(--text3);margin-left:auto;}
-
-/* ── PYQs ── */
-.frow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px;}
-.fb{font-family:var(--ff-m);font-size:10px;padding:4px 11px;border-radius:20px;border:1.5px solid var(--border2);background:var(--s1);color:var(--text2);cursor:pointer;transition:all .15s;}
-.fb.on{border-color:var(--gold);color:var(--gold);background:rgba(176,107,0,.07);}
-.pyq{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px;cursor:pointer;margin-bottom:7px;transition:all .15s;display:flex;gap:10px;box-shadow:var(--shadow);}
-.pyq:hover{border-color:rgba(176,107,0,.3);box-shadow:0 3px 14px rgba(176,107,0,.1);}
-.pyy{font-family:var(--ff-m);font-size:10px;background:rgba(176,107,0,.1);color:var(--gold);border:1px solid rgba(176,107,0,.2);padding:3px 7px;border-radius:6px;height:fit-content;flex-shrink:0;}
-.pyq-q{font-size:13px;color:var(--text);line-height:1.6;margin-bottom:5px;}
-.pyr{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
-
-/* ── PLANNER ── */
-.ws{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px;}
-.dc{background:var(--s2);border:2px solid var(--border);border-radius:9px;padding:7px 3px;text-align:center;cursor:pointer;transition:all .15s;}
-.dc.td{border-color:var(--fire);background:#fff5f2;}
-.dc.lg{border-color:rgba(26,127,90,.3);background:#f0fdf7;}
-.ddn{font-family:var(--ff-m);font-size:8px;color:var(--text3);text-transform:uppercase;}
-.dnum{font-family:var(--ff-h);font-size:16px;color:var(--text);line-height:1.1;}
-.dc.td .dnum{color:var(--fire);}
-.dh{font-family:var(--ff-m);font-size:9px;color:var(--text3);margin-top:1px;}
-.tline{position:relative;padding-left:22px;}
-.tline::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--border2);}
-.tlr{position:relative;padding:9px 0;}
-.tldot{position:absolute;left:-18px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--s3);border:2px solid var(--border2);}
-.tldot.dn{background:var(--fire);border-color:var(--fire);}
-.tldot.nw{background:var(--fire);border-color:var(--fire);box-shadow:0 0 0 3px rgba(232,64,12,.15);}
-.tln{font-family:var(--ff-h);font-size:13px;letter-spacing:.5px;color:var(--text);}
-.tld{font-family:var(--ff-m);font-size:10px;color:var(--text3);margin:1px 0 5px;}
-.tlt{display:flex;flex-wrap:wrap;gap:4px;}
-.tltt{font-size:11px;color:var(--text2);background:var(--s3);border:1px solid var(--border2);padding:2px 7px;border-radius:10px;}
-.tinput{flex:1;background:#fff;border:2px solid var(--border2);border-radius:9px;padding:9px 13px;color:var(--text);font-family:var(--ff-b);font-size:13px;outline:none;min-width:0;}
-.tinput::placeholder{color:var(--text3);}
-.tinput:focus{border-color:var(--fire);}
-.tir{display:flex;gap:7px;margin-top:11px;}
-
-/* ── NOTES ── */
-.nl{display:flex;flex-direction:column;gap:10px;}
-.nsp{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
-.nsph{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--s2);}
-.nspt{font-family:var(--ff-h);font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--text);}
-.nlist{overflow-y:auto;max-height:180px;}
-.nli{padding:10px 13px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
-.nli:hover{background:var(--s2);}
-.nli.on{background:#fff5f2;border-left:3px solid var(--fire);}
-.nlt{font-size:12px;font-weight:600;color:var(--text);}
-.nls{font-size:10px;color:var(--text3);margin-top:1px;}
-.nep{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;box-shadow:var(--shadow);}
-.nti{font-family:var(--ff-h);font-size:22px;letter-spacing:.5px;background:none;border:none;color:var(--text);outline:none;width:100%;margin-bottom:10px;}
-.nti::placeholder{color:var(--text3);}
-.nsi{background:var(--s2);border:2px solid var(--border2);color:var(--text);padding:5px 10px;border-radius:7px;font-size:12px;font-family:var(--ff-b);outline:none;margin-bottom:14px;width:100%;}
-.nbi{background:none;border:none;color:var(--text);font-family:var(--ff-b);font-size:14px;line-height:1.9;outline:none;resize:none;min-height:180px;width:100%;}
-.nbi::placeholder{color:var(--text3);}
-
-/* ── MOCK ── */
-.mgrd{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
-.mcard{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px;display:flex;gap:10px;box-shadow:var(--shadow);}
-.mci2{font-size:20px;}
-.mcna{font-weight:600;font-size:13px;margin-bottom:2px;color:var(--text);}
-.mcde{font-size:11px;color:var(--text3);line-height:1.4;}
-
-/* ── FORMULA ── */
-.fgrid{display:grid;grid-template-columns:1fr;gap:11px;}
-.fb2{background:#eef5ff;border:1px solid rgba(0,112,204,.2);border-radius:6px;padding:7px 12px;font-family:var(--ff-m);font-size:11px;color:#0c4a80;display:block;margin:3px 0 9px;word-break:break-all;}
-
-/* ── MORE MODAL ── */
-.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1000;align-items:flex-end;}
-.ov.on{display:flex;}
-.ms{background:var(--s1);border-radius:18px 18px 0 0;width:100%;padding:14px;max-height:80vh;overflow-y:auto;animation:su .22s ease;box-shadow:0 -4px 30px rgba(0,0,0,.1);}
-@keyframes su{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
-.mh{width:38px;height:4px;background:var(--s3);border-radius:2px;margin:0 auto 13px;}
-
-/* ── OFFLINE BANNER ── */
-.offline-banner{display:none;background:rgba(232,64,12,.08);border-bottom:1px solid rgba(232,64,12,.2);padding:6px 14px;font-family:var(--ff-m);font-size:10px;color:var(--fire);text-align:center;letter-spacing:.5px;}
-.offline-banner.show{display:block;}
-
-/* ── LOADING SCREEN ── */
-#loading{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:16px;transition:opacity .4s;}
-#loading.hide{opacity:0;pointer-events:none;}
-.load-logo{font-family:var(--ff-h);font-size:42px;letter-spacing:2px;color:var(--text);}
-.load-logo span{color:var(--fire);}
-.load-sub{font-family:var(--ff-m);font-size:11px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;}
-.load-spinner{width:32px;height:32px;border:3px solid var(--s3);border-top-color:var(--fire);border-radius:50%;animation:spin .8s linear infinite;}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* ── RESPONSIVE ── */
-@media(min-width:680px){
-  .sidebar{display:flex;}
-  .bnav{display:none;}
-  .cd-badge{display:block;}
-  .page{padding:18px 22px;}
-  .sg{grid-template-columns:repeat(4,1fr);}
-  .dc2{display:grid;grid-template-columns:1fr 300px;gap:12px;}
-  .sgrid{grid-template-columns:repeat(3,1fr);}
-  .fgrid{grid-template-columns:repeat(2,1fr);}
-  .nl{flex-direction:row;height:calc(100vh - 120px);}
-  .nsp{flex-shrink:0;width:200px;height:100%;display:flex;flex-direction:column;}
-  .nlist{max-height:none;flex:1;}
-  .nep{flex:1;min-height:0;}
-  .nbi{flex:1;min-height:0;}
-  .pn{min-width:130px;}
-  .ht{font-size:34px;}
-  .mgrd{grid-template-columns:repeat(4,1fr);}
-}
-@media(min-width:900px){.fgrid{grid-template-columns:repeat(3,1fr);}}
-@media(max-width:400px){.mgrid{grid-template-columns:1fr 1fr;}.sgrid{grid-template-columns:1fr;}}
-::-webkit-scrollbar{width:4px;height:4px;}
-::-webkit-scrollbar-track{background:transparent;}
-::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px;}
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
 </style>
 </head>
 <body>
 
-<!-- LOADING -->
-<div id="loading">
-  <div class="load-logo">GATE <span>⚡</span></div>
-  <div class="load-sub">Brahmastra · CS 2027</div>
-  <div class="load-spinner"></div>
-</div>
-
-<!-- SYNC BAR -->
-<div class="sync-bar" id="syncbar"></div>
-
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
-
-<div id="app" style="opacity:0;transition:opacity .4s">
-
-<!-- OFFLINE BANNER -->
-<div class="offline-banner" id="offline-banner">📵 You're offline — changes will sync when reconnected</div>
-
-<!-- TOPBAR -->
-<header class="topbar">
-  <div class="logo">GATE <span>⚡</span> Brahmastra</div>
-  <div class="topbar-right">
-    <div class="xp-pill">✦ <span id="xpv">0</span> XP <span class="sep">|</span> 🔥<span id="stv" class="sr">0</span>d</div>
-    <div class="cd-badge" id="cdb"></div>
-    <div class="sync-dot" id="syncdot" title="Sync status"></div>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">GATE <span>CS</span> 2027</div>
+    <div class="header-right">
+      <div class="hstats">
+        <div><div class="hstat-val" id="h-done">0</div><div class="hstat-lbl">done</div></div>
+        <div><div class="hstat-val" id="h-total">0</div><div class="hstat-lbl">topics</div></div>
+      </div>
+      <div class="days-pill" id="days-pill">— days</div>
+    </div>
   </div>
 </header>
 
-<div class="layout">
-<!-- SIDEBAR -->
-<nav class="sidebar">
-  <div class="ngl">Overview</div>
-  <div class="ni on" data-p="dashboard" onclick="go('dashboard',this)"><span class="ic">⚡</span>Dashboard</div>
-  <div class="ni" data-p="subjects" onclick="go('subjects',this)"><span class="ic">📚</span>Subjects</div>
-  <div class="ngl">Practice</div>
-  <div class="ni" data-p="practice" onclick="go('practice',this)"><span class="ic">🎯</span>Practice</div>
-  <div class="ni" data-p="pyqs" onclick="go('pyqs',this)"><span class="ic">📜</span>PYQs</div>
-  <div class="ni" data-p="mock" onclick="go('mock',this)"><span class="ic">🧪</span>Mock Tests</div>
-  <div class="ngl">Organise</div>
-  <div class="ni" data-p="planner" onclick="go('planner',this)"><span class="ic">📅</span>Planner</div>
-  <div class="ni" data-p="notes" onclick="go('notes',this)"><span class="ic">📝</span>Notes</div>
-  <div class="ni" data-p="formula" onclick="go('formula',this)"><span class="ic">🧮</span>Formulas</div>
-  <div style="flex:1"></div>
-  <div class="scd"><div class="scd-d" id="cdd">—</div><div class="scd-l">Days to GATE 2027</div></div>
-</nav>
-
-<div class="content" id="cnt">
-
-<!-- DASHBOARD -->
-<div class="page on" id="page-dashboard">
-  <div class="hero">
-    <div class="he">// Your Command Centre</div>
-    <div class="ht">Crack <span>GATE CS</span> 2027</div>
-    <div class="hs">Track everything. Miss nothing. Synced everywhere.</div>
+<div class="wrap">
+  <div class="overall">
+    <div class="ob-label">Overall</div>
+    <div class="ob-track"><div class="ob-fill" id="ob-fill" style="width:0%"></div></div>
+    <div class="ob-pct" id="ob-pct">0%</div>
   </div>
-  <div class="sg" id="sg"></div>
-  <div class="dc2">
-    <div>
-      <div class="card"><div class="ct">📊 Subject Progress</div><div id="dsp"></div></div>
-      <div class="card" style="margin-top:10px"><div class="ct">📈 Mock Trend</div><div class="bc" id="dc"></div></div>
-    </div>
-    <div class="card"><div class="ct">✅ Today's Tasks</div><div id="dtasks"></div><button class="btn btn-g btn-w btn-sm" style="margin-top:10px" onclick="go('planner',null)">+ Add Task</button></div>
+  <div class="phase-tabs" id="phase-tabs"></div>
+  <div class="phase-card" id="phase-card"></div>
+  <div class="toolbar">
+    <input class="search" id="search" placeholder="Search topics…" oninput="render()">
+    <button class="add-btn" onclick="openModal()">+ Add Topic</button>
   </div>
+  <div id="list"></div>
 </div>
 
-<!-- SUBJECTS -->
-<div class="page" id="page-subjects">
-  <div id="sgw"><div class="sh"><div class="st">Subjects</div><span style="font-family:var(--ff-m);font-size:10px;color:var(--text3)">Tap to explore</span></div><div class="sgrid" id="sgg"></div></div>
-  <div id="sdw" style="display:none"></div>
-</div>
-
-<!-- PRACTICE -->
-<div class="page" id="page-practice">
-  <div class="sh"><div class="st">Practice</div></div>
-  <div id="ms2">
-    <div class="mgrid">
-      <div class="mc" onclick="startQ()"><div class="mci">🎯</div><div class="mcn">Topic-wise</div><div class="mcd">One subject at a time</div></div>
-      <div class="mc" onclick="startQ()"><div class="mci">📜</div><div class="mcn">PYQ Practice</div><div class="mcd">Real exam questions</div></div>
-      <div class="mc" onclick="startQ()"><div class="mci">🎲</div><div class="mcn">Random Mix</div><div class="mcd">All subjects shuffled</div></div>
-    </div>
-    <div class="card"><div class="ct">📌 Scoring System</div><div style="font-size:13px;color:var(--text2);line-height:1.7">GATE uses <strong style="color:var(--fire)">+3/−1</strong> for 1-mark and <strong style="color:var(--fire)">+2/−0.67</strong> for 2-mark Qs. Accuracy beats speed.</div></div>
-  </div>
-  <div id="qw" style="display:none">
-    <div style="font-family:var(--ff-m);font-size:10px;color:var(--text3);margin-bottom:9px" id="qprog"></div>
-    <div class="qcard" id="qcard"></div>
-    <div class="qacts">
-      <button class="btn btn-f" id="subbtn" onclick="subAns()">Submit</button>
-      <button class="btn btn-g" id="nxtbtn" onclick="nxtQ()" style="display:none">Next →</button>
-      <button class="btn btn-g" onclick="endQ()" style="margin-left:auto">End</button>
-    </div>
-    <div class="sbar">
-      <div><div class="snum" style="color:var(--green)" id="scor">0</div><div class="snl">Correct</div></div>
-      <div><div class="snum" style="color:var(--red)" id="swrg">0</div><div class="snl">Wrong</div></div>
-      <div class="stip">+3 / −1</div>
+<div class="modal-ov" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">Add Topic</div>
+    <div class="mf"><label class="ml">Topic Name</label><input class="mi2" id="m-name" placeholder="e.g. Banker's Algorithm"></div>
+    <div class="mf"><label class="ml">Add to Subject</label><select class="ms2" id="m-subj"></select></div>
+    <div class="modal-acts">
+      <button class="m-cancel" onclick="closeModal()">Cancel</button>
+      <button class="m-save" onclick="saveModal()">Add Topic</button>
     </div>
   </div>
 </div>
-
-<!-- PYQs -->
-<div class="page" id="page-pyqs">
-  <div class="sh"><div class="st">PYQs</div></div>
-  <div class="frow" id="pyqf"></div>
-  <div id="pyql"></div>
-</div>
-
-<!-- MOCK -->
-<div class="page" id="page-mock">
-  <div class="sh"><div class="st">Mock Tests</div></div>
-  <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">Full 3-hr, 65-Q simulations. Timed. No pauses. Track your score trend.</div>
-  <div class="mgrd">
-    <div class="mcard"><div class="mci2">⏱️</div><div><div class="mcna">Full Mock (3 hrs)</div><div class="mcde">65 Qs · Full simulation</div></div></div>
-    <div class="mcard"><div class="mci2">⚡</div><div><div class="mcna">Mini Mock (1 hr)</div><div class="mcde">25 Qs · Quick daily test</div></div></div>
-    <div class="mcard"><div class="mci2">📋</div><div><div class="mcna">Subject Mock</div><div class="mcde">20 Qs · Single subject</div></div></div>
-    <div class="mcard"><div class="mci2">📊</div><div><div class="mcna">Weak Area Test</div><div class="mcde">Auto-picks wrong topics</div></div></div>
-  </div>
-  <button class="btn btn-f" onclick="logMock()">+ Log Mock Score</button>
-  <div class="card" style="margin-top:12px;max-width:460px">
-    <div class="ct">📈 Score Trend</div>
-    <div class="bc" id="mch"></div>
-    <div style="font-family:var(--ff-m);font-size:10px;color:var(--text3);margin-top:20px" id="mem">No mocks logged yet.</div>
-  </div>
-</div>
-
-<!-- PLANNER -->
-<div class="page" id="page-planner">
-  <div class="sh"><div class="st">Planner</div></div>
-  <div class="card" style="margin-bottom:11px">
-    <div class="ct">📅 This Week</div>
-    <div class="ws" id="wstrip"></div>
-    <button class="btn btn-g btn-sm" onclick="logHrs()">+ Log Today's Hours</button>
-  </div>
-  <div style="display:grid;gap:11px">
-    <div class="card"><div class="ct">✅ Tasks</div><div id="atasks"></div>
-      <div class="tir"><input class="tinput" id="tin" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTask()"><button class="btn btn-f btn-sm" onclick="addTask()">Add</button></div>
-    </div>
-    <div class="card"><div class="ct">🗺️ Phase Roadmap</div><div class="tline" id="tline"></div></div>
-  </div>
-</div>
-
-<!-- NOTES -->
-<div class="page" id="page-notes">
-  <div class="sh"><div class="st">Notes</div><button class="btn btn-f btn-sm" onclick="addNote()">+ New</button></div>
-  <div class="nl">
-    <div class="nsp">
-      <div class="nsph"><div class="nspt">All Notes</div></div>
-      <div class="nlist" id="nlist"></div>
-    </div>
-    <div class="nep">
-      <input class="nti" id="ntitle" placeholder="Note title…" oninput="saveNote()">
-      <select class="nsi" id="nsubj" onchange="saveNote()">
-        <option value="">Subject…</option>
-        <option>Algorithms & DS</option><option>Operating Systems</option><option>DBMS</option>
-        <option>Computer Networks</option><option>COA</option><option>Theory of Computation</option>
-        <option>Compiler Design</option><option>Digital Logic</option>
-        <option>Discrete Mathematics</option><option>Engineering Mathematics</option><option>General Aptitude</option>
-      </select>
-      <textarea class="nbi" id="nbody" placeholder="Write key concepts, formulas, tricks, shortcuts…" oninput="saveNote()"></textarea>
-    </div>
-  </div>
-</div>
-
-<!-- FORMULAS -->
-<div class="page" id="page-formula">
-  <div class="sh"><div class="st">Formula Sheet</div></div>
-  <div class="fgrid" id="fgrid"></div>
-</div>
-
-</div><!-- /content -->
-</div><!-- /layout -->
-
-<!-- BOTTOM NAV -->
-<nav class="bnav">
-  <div class="bni on" data-p="dashboard" onclick="go('dashboard',this)"><div class="bi">⚡</div>Home</div>
-  <div class="bni" data-p="subjects" onclick="go('subjects',this)"><div class="bi">📚</div>Subjects</div>
-  <div class="bni" data-p="practice" onclick="go('practice',this)"><div class="bi">🎯</div>Practice</div>
-  <div class="bni" data-p="planner" onclick="go('planner',this)"><div class="bi">📅</div>Planner</div>
-  <div class="bni" data-p="more" onclick="showMore()"><div class="bi">⋯</div>More</div>
-</nav>
-</div><!-- /app -->
-
-<!-- MORE MODAL -->
-<div class="ov" id="mov" onclick="if(event.target===this)closeMore()">
-  <div class="ms">
-    <div class="mh"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px">
-      <div class="mc" onclick="go('pyqs',null);closeMore()"><div class="mci">📜</div><div class="mcn">PYQs</div></div>
-      <div class="mc" onclick="go('mock',null);closeMore()"><div class="mci">🧪</div><div class="mcn">Mocks</div></div>
-      <div class="mc" onclick="go('notes',null);closeMore()"><div class="mci">📝</div><div class="mcn">Notes</div></div>
-      <div class="mc" onclick="go('formula',null);closeMore()"><div class="mci">🧮</div><div class="mcn">Formulas</div></div>
-    </div>
-    <div style="text-align:center;font-family:var(--ff-m);font-size:10px;color:var(--text3)">Days to GATE 2027: <span id="mcd" style="color:var(--fire)">—</span></div>
-  </div>
-</div>
-
-<!-- FIREBASE -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, set, get, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyAo8bZf1wgw_FzaeXvHYnjrHR0MFzbh178",
-  authDomain: "gate-brahmastra.firebaseapp.com",
-  databaseURL: "https://gate-brahmastra-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "gate-brahmastra",
-  storageBucket: "gate-brahmastra.firebasestorage.app",
-  messagingSenderId: "665537706223",
-  appId: "1:665537706223:web:d1b9ed1d7ed19a6929031a"
-};
-
-const fbApp = initializeApp(firebaseConfig);
-const db = getDatabase(fbApp);
-const USER_KEY = 'sid'; // single user key — change if multi-user needed
-const dbRef = ref(db, `users/${USER_KEY}`);
-
-// ── DEBOUNCED SAVE TO FIREBASE ──
-let saveTimer = null;
-window.fbSave = function(data) {
-  setSyncStatus('syncing');
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
-    try {
-      await set(dbRef, { ...data, lastUpdated: Date.now() });
-      setSyncStatus('synced');
-      showToast('✓ Synced to cloud');
-    } catch(e) {
-      setSyncStatus('error');
-      showToast('⚠ Sync failed — saved locally');
-      console.error('Firebase save error:', e);
-    }
-  }, 1200); // debounce 1.2s
-};
-
-// ── LOAD FROM FIREBASE ON START ──
-window.fbLoad = async function() {
-  try {
-    setSyncStatus('syncing');
-    const snap = await get(dbRef);
-    if (snap.exists()) {
-      const cloud = snap.val();
-      delete cloud.lastUpdated;
-      // merge cloud into local state
-      Object.assign(window.S, cloud);
-      try { localStorage.setItem('gbv4', JSON.stringify(window.S)); } catch(e) {}
-    }
-    setSyncStatus('synced');
-  } catch(e) {
-    setSyncStatus('error');
-    console.warn('Firebase load failed, using local data:', e);
-  }
-};
-
-// ── REAL-TIME LISTENER (sync across devices) ──
-onValue(dbRef, (snap) => {
-  if (!snap.exists()) return;
-  const cloud = snap.val();
-  const cloudTime = cloud.lastUpdated || 0;
-  // Only apply if cloud is newer than our last save
-  if (cloudTime > (window._lastLocalSave || 0) + 2000) {
-    delete cloud.lastUpdated;
-    Object.assign(window.S, cloud);
-    try { localStorage.setItem('gbv4', JSON.stringify(window.S)); } catch(e) {}
-    rdash(); // re-render dashboard
-    showToast('🔄 Synced from another device');
-  }
-}, { onlyOnce: false });
-
-window.fbLoaded = true;
-};
-</script>
 
 <script>
-/* ══════════════
-   DATA
-══════════════ */
-const SUBJS=[
-  {id:'algo',name:'Algorithms & DS',icon:'⚡',wt:'10–15 marks',col:'#ff4d1c',topics:['Time & Space Complexity','Sorting Algorithms','Graph Algorithms (BFS/DFS)','Shortest Paths (Dijkstra, Floyd)','Dynamic Programming','Greedy Algorithms','Divide & Conquer','Trees (BST, AVL, Heap)','Hashing','String Algorithms']},
-  {id:'os',name:'Operating Systems',icon:'💻',wt:'8–12 marks',col:'#9d7cff',topics:['Process Scheduling','Memory Management','Virtual Memory & Page Replacement','File Systems','Deadlocks','Synchronization','I/O Systems','IPC']},
-  {id:'dbms',name:'DBMS',icon:'🗄️',wt:'7–10 marks',col:'#00d4ff',topics:['ER Model & Relational Algebra','SQL (Joins, Subqueries)','Normalization (1NF–BCNF)','Transactions & ACID','Concurrency Control','Indexing (B/B+ trees)','Query Optimization']},
-  {id:'cn',name:'Computer Networks',icon:'🌐',wt:'7–10 marks',col:'#00e5a0',topics:['OSI & TCP/IP Models','Data Link Layer','IP Addressing & Subnetting','Routing Algorithms','TCP/UDP','Application Protocols','Error Detection','Network Security']},
-  {id:'coa',name:'COA',icon:'🔧',wt:'7–10 marks',col:'#ffc043',topics:['Number Representation','Boolean Algebra','Combinational Circuits','Sequential Circuits','CPU Design & ISA','Pipelining','Memory Hierarchy (Cache)','I/O Organization']},
-  {id:'toc',name:'Theory of Computation',icon:'🔁',wt:'6–8 marks',col:'#ff6eb0',topics:['DFA & NFA','Regular Expressions','Context-Free Grammars','Pushdown Automata','Turing Machines','Decidability','Pumping Lemma','Complexity (P, NP)']},
-  {id:'cd',name:'Compiler Design',icon:'⚙️',wt:'4–6 marks',col:'#8b5cf6',topics:['Lexical Analysis','CFG & Parsing','LL & LR Parsers','Syntax Directed Translation','Intermediate Code','Code Optimization','Symbol Tables','Type Checking']},
-  {id:'dl',name:'Digital Logic',icon:'💡',wt:'4–6 marks',col:'#14b8a6',topics:['Number Systems','Boolean Algebra','K-Map','Combinational Circuits','Sequential Circuits','Adders & MUX','Counters & Registers']},
-  {id:'dm',name:'Discrete Mathematics',icon:'∑',wt:'8–12 marks',col:'#f97316',topics:['Set Theory & Relations','Functions & Proofs','Propositional Logic','Graph Theory','Trees & Spanning Trees','Counting & Combinatorics','Probability','Recurrence Relations']},
-  {id:'em',name:'Engineering Maths',icon:'∫',wt:'8–10 marks',col:'#06b6d4',topics:['Linear Algebra (Eigenvalues)','Calculus','Probability & Statistics','Differential Equations','Numerical Methods']},
-  {id:'ga',name:'General Aptitude',icon:'🧩',wt:'15 marks (fixed)',col:'#a78bfa',topics:['Verbal Ability','Reading Comprehension','Sentence Correction','Critical Reasoning','Numerical Computation','Data Interpretation','Logical Reasoning']},
-];
-
-const PYQS=[
-  {yr:2024,subj:'Algorithms & DS',q:'Time complexity of building a heap from n elements?',opts:['O(n log n)','O(n)','O(log n)','O(n²)'],ans:1,m:1,exp:'Building a heap via heapify is O(n). Most nodes are near leaves, so total work converges — not O(n log n) as commonly assumed.'},
-  {yr:2024,subj:'OS',q:"Which page replacement algorithm suffers from Belady's anomaly?",opts:['LRU','Optimal','FIFO','LFU'],ans:2,m:1,exp:'FIFO is not a stack algorithm, so more frames can paradoxically increase page faults. LRU and Optimal are immune.'},
-  {yr:2023,subj:'DBMS',q:'Which normal form eliminates partial dependencies?',opts:['1NF','2NF','3NF','BCNF'],ans:1,m:1,exp:'2NF removes partial dependencies. 3NF further removes transitive dependencies.'},
-  {yr:2023,subj:'Computer Networks',q:'Bits used for source IP address in IPv4 header?',opts:['8 bits','16 bits','32 bits','64 bits'],ans:2,m:1,exp:'IPv4 uses 32-bit addresses for both source and destination.'},
-  {yr:2022,subj:'Theory of Computation',q:'Language accepted by PDA but NOT finite automaton?',opts:['aⁿbⁿ (n≥0)','(ab)*','a*b*','(a|b)*'],ans:0,m:1,exp:"aⁿbⁿ is context-free — requires counting which FAs cannot do. PDAs use their stack to match a's with b's."},
-  {yr:2022,subj:'COA',q:'Direct-mapped cache: 64 blocks, 16B block, 20-bit addr. Tag bits?',opts:['8','10','11','12'],ans:1,m:2,exp:'Offset=log₂(16)=4, Index=log₂(64)=6, Tag=20−4−6=10 bits.'},
-  {yr:2021,subj:'Discrete Mathematics',q:'Functions from a 3-element set to a 2-element set?',opts:['6','8','9','12'],ans:1,m:1,exp:'Each of 3 elements independently maps to 2 choices → 2³=8.'},
-  {yr:2021,subj:'Algorithms & DS',q:'Worst-case time complexity of QuickSort?',opts:['O(n log n)','O(n)','O(n²)','O(log n)'],ans:2,m:1,exp:'O(n²) when pivot is always min/max. Average case is O(n log n).'},
-];
-
-const FORMS=[
-  {s:'Algorithms',c:'#ff4d1c',items:[{n:'Master Theorem',f:'T(n)=aT(n/b)+f(n)'},{n:'Heap Build',f:'O(n)'},{n:'Floyd-Warshall',f:'O(V³)'},{n:'Dijkstra (heap)',f:'O((V+E)logV)'}]},
-  {s:'COA',c:'#ffc043',items:[{n:'Cache Hit Time',f:'T=h·Tc+(1-h)·Tm'},{n:'CPI',f:'Σ(frac_i × cycles_i)'},{n:"Amdahl's Law",f:'S=1/(1-P+P/N)'}]},
-  {s:'DBMS',c:'#00d4ff',items:[{n:'2NF',f:'No partial dependency'},{n:'3NF',f:'No transitive dependency'},{n:'BCNF',f:'Every determinant = super key'}]},
-  {s:'Networks',c:'#00e5a0',items:[{n:'BDP',f:'BW × RTT'},{n:'Hamming',f:'d_min ≥ t+1 for detection'},{n:'Hosts',f:'2^(host_bits) − 2'}]},
-  {s:'OS',c:'#9d7cff',items:[{n:'TAT',f:'Completion − Arrival'},{n:'Waiting Time',f:'TAT − Burst'},{n:'EAT (paging)',f:'h·m+(1-h)·fault'}]},
-  {s:'Discrete Math',c:'#f97316',items:[{n:'C(n,r)',f:'n!/(r!(n-r)!)'},{n:'Pigeonhole',f:'⌈n/k⌉ in one box'},{n:'Handshaking',f:'Σdeg(v)=2|E|'}]},
-];
-
 const PHASES=[
-  {n:'Phase 1 · Foundation',d:'Mar–May 2026',tags:['Eng. Maths','Discrete Maths','Digital Logic'],s:'now'},
-  {n:'Phase 2 · Core CS',d:'Jun–Sep 2026',tags:['Algorithms','OS','DBMS','CN','COA'],s:'future'},
-  {n:'Phase 3 · TOC + CD',d:'Oct 2026',tags:['TOC','Compiler Design'],s:'future'},
-  {n:'Phase 4 · PYQ Blitz',d:'Nov–Dec 2026',tags:['All Subjects — PYQs only'],s:'future'},
-  {n:'Phase 5 · Full Mocks',d:'Jan 2027',tags:['Weekly full mocks','Weak area revision'],s:'future'},
+  {id:1,name:'Foundation',dur:'Days 1–90 · 3 months',col:'#2563eb'},
+  {id:2,name:'Core Subjects',dur:'Days 91–195 · 3.5 months',col:'#16a34a'},
+  {id:3,name:'Revision + PYQs',dur:'Days 196–260 · 2 months',col:'#d97706'},
+  {id:4,name:'Mock Tests + Final',dur:'Days 261–300 · 40 days',col:'#9333ea'},
 ];
 
-/* ══════════════
-   STATE
-══════════════ */
-window.S={xp:0,streak:0,topicsDone:0,qsSolved:0,hrs:0,correct:0,wrong:0,
-  sp:{},tasks:[
-    {id:1,text:'Study Recursion & Master Theorem',done:false,tag:'Algo'},
-    {id:2,text:'Solve 5 OS scheduling PYQs',done:false,tag:'OS'},
-    {id:3,text:'Linear Algebra — rank & eigenvalues',done:false,tag:'Maths'},
-  ],
-  notes:[{id:1,title:'Master Theorem',subj:'Algorithms & DS',body:'T(n)=aT(n/b)+f(n)\n\nCase 1: f(n) < n^log_b(a) → T(n)=Θ(n^log_b a)\nCase 2: f(n) = Θ(n^log_b a) → T(n)=Θ(n^log_b a·log n)\nCase 3: f(n) > n^log_b(a) → T(n)=Θ(f(n))'}],
-  cn:0,mockScores:[],studyLog:{}};
+const DEF=[
+  {id:'dm',phase:1,icon:'∑',name:'Discrete Mathematics',topics:[
+    {id:'dm1',name:'Set Theory & Relations',ch:{s:false,p:false,q:false},sub:[
+      {id:'dm1a',name:'Sets, subsets, power sets, Cartesian product',done:false,ref:'https://www.geeksforgeeks.org/set-theory/',rl:'GFG - Set Theory'},
+      {id:'dm1b',name:'Types of relations: reflexive, symmetric, transitive, equivalence',done:false,ref:'https://www.geeksforgeeks.org/relation-and-their-types/',rl:'GFG - Relations'},
+      {id:'dm1c',name:'Functions: injective, surjective, bijective',done:false,ref:'https://www.geeksforgeeks.org/functions-in-discrete-mathematics/',rl:'GFG - Functions'},
+    ]},
+    {id:'dm2',name:'Propositional & Predicate Logic',ch:{s:false,p:false,q:false},sub:[
+      {id:'dm2a',name:'Propositions, connectives, truth tables',done:false,ref:'https://www.geeksforgeeks.org/mathematical-logic-truth-table/',rl:'GFG - Truth Tables'},
+      {id:'dm2b',name:'Tautology, contradiction, logical equivalences',done:false,ref:'https://www.geeksforgeeks.org/mathematical-logic-logical-connectives/',rl:'GFG - Connectives'},
+      {id:'dm2c',name:'Predicates and quantifiers (∀, ∃)',done:false,ref:'https://nptel.ac.in/courses/106106133',rl:'NPTEL - Discrete Maths'},
+    ]},
+    {id:'dm3',name:'Graph Theory',ch:{s:false,p:false,q:false},sub:[
+      {id:'dm3a',name:'Types of graphs, degree sequences, walks, paths, cycles',done:false,ref:'https://www.geeksforgeeks.org/graph-types-and-applications/',rl:'GFG - Graph Types'},
+      {id:'dm3b',name:'Trees, spanning trees, MST algorithms',done:false,ref:'https://www.geeksforgeeks.org/spanning-tree/',rl:'GFG - Spanning Trees'},
+      {id:'dm3c',name:'Eulerian and Hamiltonian graphs',done:false,ref:'https://www.geeksforgeeks.org/eulerian-path-and-circuit/',rl:'GFG - Euler/Hamilton'},
+      {id:'dm3d',name:'Graph coloring, planarity',done:false,ref:'https://www.geeksforgeeks.org/graph-coloring-applications/',rl:'GFG - Graph Coloring'},
+    ]},
+    {id:'dm4',name:'Counting & Combinatorics',ch:{s:false,p:false,q:false},sub:[
+      {id:'dm4a',name:'Permutations and combinations, nPr, nCr',done:false,ref:'https://www.geeksforgeeks.org/permutation-and-combination/',rl:'GFG - P&C'},
+      {id:'dm4b',name:'Pigeonhole principle and applications',done:false,ref:'https://www.geeksforgeeks.org/discrete-mathematics-the-pigeonhole-principle/',rl:'GFG - Pigeonhole'},
+      {id:'dm4c',name:'Recurrence relations: solving by substitution and Master theorem',done:false,ref:'https://www.geeksforgeeks.org/different-types-recurrence-relations-solutions/',rl:'GFG - Recurrences'},
+    ]},
+    {id:'dm5',name:'Probability Basics',ch:{s:false,p:false,q:false},sub:[
+      {id:'dm5a',name:'Sample space, events, probability axioms',done:false,ref:'https://www.geeksforgeeks.org/mathematics-probability/',rl:'GFG - Probability'},
+      {id:'dm5b',name:'Conditional probability and Bayes\' theorem',done:false,ref:'https://www.geeksforgeeks.org/bayes-theorem/',rl:'GFG - Bayes\'s Theorem'},
+      {id:'dm5c',name:'Random variables, expectation, variance',done:false,ref:'https://www.geeksforgeeks.org/random-variable/',rl:'GFG - Random Variables'},
+    ]},
+  ]},
+  {id:'dl',phase:1,icon:'💡',name:'Digital Logic',topics:[
+    {id:'dl1',name:'Number Systems & Boolean Algebra',ch:{s:false,p:false,q:false},sub:[
+      {id:'dl1a',name:'Binary, octal, hexadecimal conversions',done:false,ref:'https://www.geeksforgeeks.org/number-system-and-base-conversions/',rl:'GFG - Number Systems'},
+      {id:'dl1b',name:'Boolean laws and De Morgan\'s theorems',done:false,ref:'https://www.geeksforgeeks.org/boolean-algebra/',rl:'GFG - Boolean Algebra'},
+      {id:'dl1c',name:'K-map simplification (up to 4 variables)',done:false,ref:'https://www.geeksforgeeks.org/introduction-of-k-map-karnaugh-map/',rl:'GFG - K-Map'},
+    ]},
+    {id:'dl2',name:'Combinational Circuits',ch:{s:false,p:false,q:false},sub:[
+      {id:'dl2a',name:'Half adder, full adder, subtractors',done:false,ref:'https://www.geeksforgeeks.org/half-adder-and-full-adder/',rl:'GFG - Adders'},
+      {id:'dl2b',name:'Multiplexers, demultiplexers, encoders, decoders',done:false,ref:'https://www.geeksforgeeks.org/multiplexers-in-digital-logic/',rl:'GFG - MUX/DEMUX'},
+    ]},
+    {id:'dl3',name:'Sequential Circuits',ch:{s:false,p:false,q:false},sub:[
+      {id:'dl3a',name:'Flip-flops: SR, D, JK, T — truth tables and excitation tables',done:false,ref:'https://www.geeksforgeeks.org/flip-flop/',rl:'GFG - Flip-Flops'},
+      {id:'dl3b',name:'Counters: synchronous and asynchronous',done:false,ref:'https://www.geeksforgeeks.org/digital-logic-counters/',rl:'GFG - Counters'},
+      {id:'dl3c',name:'Shift registers (SISO, SIPO, PISO, PIPO)',done:false,ref:'https://www.geeksforgeeks.org/shift-registers-in-digital-logic/',rl:'GFG - Shift Registers'},
+    ]},
+  ]},
+  {id:'em',phase:1,icon:'∫',name:'Engineering Mathematics',topics:[
+    {id:'em1',name:'Linear Algebra',ch:{s:false,p:false,q:false},sub:[
+      {id:'em1a',name:'Matrix operations: rank, inverse, determinant',done:false,ref:'https://www.geeksforgeeks.org/engineering-mathematics-rank-of-a-matrix/',rl:'GFG - Matrices'},
+      {id:'em1b',name:'Eigenvalues, eigenvectors, Cayley-Hamilton',done:false,ref:'https://www.geeksforgeeks.org/eigen-values-and-eigen-vectors/',rl:'GFG - Eigenvalues'},
+      {id:'em1c',name:'Systems of linear equations: Gauss elimination',done:false,ref:'https://nptel.ac.in/courses/111104090',rl:'NPTEL - Linear Algebra'},
+    ]},
+    {id:'em2',name:'Calculus',ch:{s:false,p:false,q:false},sub:[
+      {id:'em2a',name:'Limits, continuity, differentiability',done:false,ref:'https://www.geeksforgeeks.org/engineering-mathematics/',rl:'GFG - Calculus'},
+      {id:'em2b',name:'Mean value theorems (Rolle\'s, Lagrange\'s)',done:false,ref:'https://www.geeksforgeeks.org/mean-value-theorem/',rl:'GFG - MVT'},
+      {id:'em2c',name:'Definite and indefinite integrals',done:false,ref:'https://www.geeksforgeeks.org/integration-in-maths/',rl:'GFG - Integration'},
+    ]},
+    {id:'em3',name:'Statistics & Numerical Methods',ch:{s:false,p:false,q:false},sub:[
+      {id:'em3a',name:'Mean, median, mode, standard deviation',done:false,ref:'https://www.geeksforgeeks.org/statistics/',rl:'GFG - Statistics'},
+      {id:'em3b',name:'Trapezoidal rule, Simpson\'s rule',done:false,ref:'https://www.geeksforgeeks.org/trapezoidal-rule/',rl:'GFG - Numerical Integration'},
+      {id:'em3c',name:'Newton-Raphson method for root finding',done:false,ref:'https://www.geeksforgeeks.org/newton-raphson-method/',rl:'GFG - Newton-Raphson'},
+    ]},
+  ]},
+  {id:'prog',phase:1,icon:'💻',name:'Programming & Data Structures',topics:[
+    {id:'prog1',name:'C Programming Essentials',ch:{s:false,p:false,q:false},sub:[
+      {id:'prog1a',name:'Pointers, arrays, strings, structs',done:false,ref:'https://www.geeksforgeeks.org/c-programming-language/',rl:'GFG - C Programming'},
+      {id:'prog1b',name:'Recursion and stack frames',done:false,ref:'https://www.geeksforgeeks.org/recursion/',rl:'GFG - Recursion'},
+      {id:'prog1c',name:'Dynamic memory: malloc, calloc, free',done:false,ref:'https://www.geeksforgeeks.org/dynamic-memory-allocation-in-c/',rl:'GFG - Dynamic Memory'},
+    ]},
+    {id:'prog2',name:'Arrays & Linked Lists',ch:{s:false,p:false,q:false},sub:[
+      {id:'prog2a',name:'Array operations, 2D arrays, matrix representation',done:false,ref:'https://www.geeksforgeeks.org/array-data-structure/',rl:'GFG - Arrays'},
+      {id:'prog2b',name:'Singly, doubly, circular linked lists',done:false,ref:'https://www.geeksforgeeks.org/data-structures/linked-list/',rl:'GFG - Linked Lists'},
+      {id:'prog2c',name:'Stack and Queue (array + linked list implementation)',done:false,ref:'https://www.geeksforgeeks.org/stack-data-structure/',rl:'GFG - Stack & Queue'},
+    ]},
+    {id:'prog3',name:'Trees',ch:{s:false,p:false,q:false},sub:[
+      {id:'prog3a',name:'Binary trees: traversals, height, level order',done:false,ref:'https://www.geeksforgeeks.org/binary-tree-data-structure/',rl:'GFG - Binary Trees'},
+      {id:'prog3b',name:'BST: insertion, deletion, search',done:false,ref:'https://www.geeksforgeeks.org/binary-search-tree-data-structure/',rl:'GFG - BST'},
+      {id:'prog3c',name:'AVL trees and rotations',done:false,ref:'https://www.geeksforgeeks.org/avl-tree-set-1-insertion/',rl:'GFG - AVL Trees'},
+      {id:'prog3d',name:'Heap: min-heap, max-heap, heapify, build-heap O(n)',done:false,ref:'https://www.geeksforgeeks.org/heap-data-structure/',rl:'GFG - Heap'},
+    ]},
+    {id:'prog4',name:'Hashing',ch:{s:false,p:false,q:false},sub:[
+      {id:'prog4a',name:'Hash functions, load factor, collision',done:false,ref:'https://www.geeksforgeeks.org/hashing-data-structure/',rl:'GFG - Hashing'},
+      {id:'prog4b',name:'Chaining vs open addressing (linear, quadratic probing)',done:false,ref:'https://www.geeksforgeeks.org/open-addressing-collision-handling-technique-in-hashing/',rl:'GFG - Open Addressing'},
+    ]},
+  ]},
+  {id:'algo',phase:2,icon:'⚡',name:'Algorithms',topics:[
+    {id:'algo1',name:'Asymptotic Analysis',ch:{s:false,p:false,q:false},sub:[
+      {id:'algo1a',name:'Big-O, Omega, Theta notations — definitions',done:false,ref:'https://www.geeksforgeeks.org/analysis-of-algorithms-set-3asymptotic-notations/',rl:'GFG - Notations'},
+      {id:'algo1b',name:'Best, average, worst case — examples',done:false,ref:'https://www.geeksforgeeks.org/analysis-of-algorithms-set-2-worst-average-and-best-cases/',rl:'GFG - Cases'},
+      {id:'algo1c',name:'Master theorem — all 3 cases with examples',done:false,ref:'https://www.geeksforgeeks.org/master-theorem-for-recurrences/',rl:'GFG - Master Theorem'},
+    ]},
+    {id:'algo2',name:'Sorting Algorithms',ch:{s:false,p:false,q:false},sub:[
+      {id:'algo2a',name:'Bubble, selection, insertion sort — analysis',done:false,ref:'https://www.geeksforgeeks.org/sorting-algorithms/',rl:'GFG - Basic Sorts'},
+      {id:'algo2b',name:'Merge sort — recurrence, stability',done:false,ref:'https://www.geeksforgeeks.org/merge-sort/',rl:'GFG - Merge Sort'},
+      {id:'algo2c',name:'Quick sort — partition, worst case, randomization',done:false,ref:'https://www.geeksforgeeks.org/quick-sort/',rl:'GFG - Quick Sort'},
+      {id:'algo2d',name:'Heap sort, counting sort, radix sort',done:false,ref:'https://www.geeksforgeeks.org/heap-sort/',rl:'GFG - Other Sorts'},
+      {id:'algo2e',name:'Lower bound for comparison-based sorting Ω(n log n)',done:false,ref:'https://www.geeksforgeeks.org/lower-bound-on-comparison-based-sorting-algorithms/',rl:'GFG - Lower Bound'},
+    ]},
+    {id:'algo3',name:'Graph Algorithms',ch:{s:false,p:false,q:false},sub:[
+      {id:'algo3a',name:'BFS and DFS — traversal, applications, complexity',done:false,ref:'https://www.geeksforgeeks.org/breadth-first-search-or-bfs-for-a-graph/',rl:'GFG - BFS/DFS'},
+      {id:'algo3b',name:'Dijkstra\'s single-source shortest path',done:false,ref:'https://www.geeksforgeeks.org/dijkstras-shortest-path-algorithm-greedy-algo-7/',rl:'GFG - Dijkstra'},
+      {id:'algo3c',name:'Bellman-Ford (handles negative weights), Floyd-Warshall',done:false,ref:'https://www.geeksforgeeks.org/bellman-ford-algorithm-dp-23/',rl:'GFG - Bellman-Ford'},
+      {id:'algo3d',name:'Prim\'s and Kruskal\'s MST algorithms',done:false,ref:'https://www.geeksforgeeks.org/prims-minimum-spanning-tree-mst-greedy-algo-5/',rl:'GFG - MST'},
+      {id:'algo3e',name:'Topological sort (DFS + in-degree method)',done:false,ref:'https://www.geeksforgeeks.org/topological-sorting/',rl:'GFG - Topological Sort'},
+      {id:'algo3f',name:'Strongly connected components (Kosaraju\'s)',done:false,ref:'https://www.geeksforgeeks.org/strongly-connected-components/',rl:'GFG - SCC'},
+    ]},
+    {id:'algo4',name:'Dynamic Programming',ch:{s:false,p:false,q:false},sub:[
+      {id:'algo4a',name:'Optimal substructure and overlapping subproblems',done:false,ref:'https://www.geeksforgeeks.org/overlapping-subproblems-property-in-dynamic-programming-dp-1/',rl:'GFG - DP Intro'},
+      {id:'algo4b',name:'LCS (Longest Common Subsequence)',done:false,ref:'https://www.geeksforgeeks.org/longest-common-subsequence-dp-4/',rl:'GFG - LCS'},
+      {id:'algo4c',name:'LIS (Longest Increasing Subsequence)',done:false,ref:'https://www.geeksforgeeks.org/longest-increasing-subsequence-dp-3/',rl:'GFG - LIS'},
+      {id:'algo4d',name:'0/1 Knapsack problem',done:false,ref:'https://www.geeksforgeeks.org/0-1-knapsack-problem-dp-10/',rl:'GFG - Knapsack'},
+      {id:'algo4e',name:'Matrix chain multiplication',done:false,ref:'https://www.geeksforgeeks.org/matrix-chain-multiplication-dp-8/',rl:'GFG - MCM'},
+      {id:'algo4f',name:'Edit distance (Levenshtein)',done:false,ref:'https://www.geeksforgeeks.org/edit-distance-dp-5/',rl:'GFG - Edit Distance'},
+    ]},
+    {id:'algo5',name:'Greedy Algorithms',ch:{s:false,p:false,q:false},sub:[
+      {id:'algo5a',name:'Activity selection problem',done:false,ref:'https://www.geeksforgeeks.org/activity-selection-problem-greedy-algo-1/',rl:'GFG - Activity Selection'},
+      {id:'algo5b',name:'Fractional knapsack',done:false,ref:'https://www.geeksforgeeks.org/fractional-knapsack-problem/',rl:'GFG - Fractional Knapsack'},
+      {id:'algo5c',name:'Huffman coding',done:false,ref:'https://www.geeksforgeeks.org/huffman-coding-greedy-algo-3/',rl:'GFG - Huffman Coding'},
+    ]},
+  ]},
+  {id:'toc',phase:2,icon:'🔁',name:'Theory of Computation',topics:[
+    {id:'toc1',name:'Finite Automata',ch:{s:false,p:false,q:false},sub:[
+      {id:'toc1a',name:'DFA: formal definition, transition diagrams, language accepted',done:false,ref:'https://www.geeksforgeeks.org/introduction-of-finite-automata/',rl:'GFG - DFA'},
+      {id:'toc1b',name:'NFA and NFA-to-DFA subset construction',done:false,ref:'https://www.geeksforgeeks.org/conversion-from-nfa-to-dfa/',rl:'GFG - NFA→DFA'},
+      {id:'toc1c',name:'Minimization of DFA (table-filling method)',done:false,ref:'https://www.geeksforgeeks.org/minimization-of-dfa/',rl:'GFG - DFA Minimization'},
+      {id:'toc1d',name:'ε-NFA and ε-closure',done:false,ref:'https://www.geeksforgeeks.org/epsilon-closure-of-a-state-in-nfa/',rl:'GFG - ε-NFA'},
+    ]},
+    {id:'toc2',name:'Regular Languages',ch:{s:false,p:false,q:false},sub:[
+      {id:'toc2a',name:'Regular expressions → DFA/NFA conversion',done:false,ref:'https://www.geeksforgeeks.org/introduction-of-regular-expressions/',rl:'GFG - Regular Expressions'},
+      {id:'toc2b',name:'Pumping lemma for regular languages',done:false,ref:'https://www.geeksforgeeks.org/pumping-lemma-in-theory-of-computation/',rl:'GFG - Pumping Lemma'},
+      {id:'toc2c',name:'Closure properties (union, concat, star, complement)',done:false,ref:'https://www.geeksforgeeks.org/closure-properties-of-regular-languages/',rl:'GFG - Closure Properties'},
+    ]},
+    {id:'toc3',name:'Context-Free Languages',ch:{s:false,p:false,q:false},sub:[
+      {id:'toc3a',name:'Context-free grammars (CFG): derivations, parse trees',done:false,ref:'https://www.geeksforgeeks.org/introduction-to-context-free-grammars/',rl:'GFG - CFG'},
+      {id:'toc3b',name:'Pushdown automata (PDA)',done:false,ref:'https://www.geeksforgeeks.org/pushdown-automata/',rl:'GFG - PDA'},
+      {id:'toc3c',name:'CNF, GNF transformations',done:false,ref:'https://www.geeksforgeeks.org/converting-context-free-grammar-chomsky-normal-form/',rl:'GFG - CNF'},
+      {id:'toc3d',name:'Pumping lemma for CFLs',done:false,ref:'https://www.geeksforgeeks.org/pumping-lemma-for-context-free-languages/',rl:'GFG - CFL Pumping'},
+    ]},
+    {id:'toc4',name:'Turing Machines & Decidability',ch:{s:false,p:false,q:false},sub:[
+      {id:'toc4a',name:'Turing machine: definition, configurations, variants',done:false,ref:'https://www.geeksforgeeks.org/turing-machine/',rl:'GFG - Turing Machine'},
+      {id:'toc4b',name:'Decidable problems (membership, emptiness)',done:false,ref:'https://www.geeksforgeeks.org/decidable-and-undecidable-problems/',rl:'GFG - Decidability'},
+      {id:'toc4c',name:'Halting problem — undecidability proof',done:false,ref:'https://www.geeksforgeeks.org/halting-problem-in-theory-of-computation/',rl:'GFG - Halting Problem'},
+      {id:'toc4d',name:'Rice\'s theorem',done:false,ref:'https://www.geeksforgeeks.org/rices-theorem-in-theory-of-computation/',rl:'GFG - Rice\'s Theorem'},
+      {id:'toc4e',name:'Complexity classes: P, NP, NP-complete, NP-hard',done:false,ref:'https://www.geeksforgeeks.org/np-completeness/',rl:'GFG - P vs NP'},
+    ]},
+  ]},
+  {id:'os',phase:2,icon:'🖥️',name:'Operating Systems',topics:[
+    {id:'os1',name:'Process Scheduling',ch:{s:false,p:false,q:false},sub:[
+      {id:'os1a',name:'Process states and transitions, PCB',done:false,ref:'https://www.geeksforgeeks.org/states-of-a-process-in-operating-systems/',rl:'GFG - Process States'},
+      {id:'os1b',name:'FCFS, SJF (preemptive/non-preemptive), Round Robin',done:false,ref:'https://www.geeksforgeeks.org/cpu-scheduling-in-operating-systems/',rl:'GFG - CPU Scheduling'},
+      {id:'os1c',name:'Priority scheduling, multilevel queue',done:false,ref:'https://www.geeksforgeeks.org/priority-cpu-scheduling-with-different-arrival-time-set-2/',rl:'GFG - Priority Scheduling'},
+      {id:'os1d',name:'Calculate: TAT, WT, response time — practice problems',done:false,ref:'https://gateoverflow.in/tag/process-scheduling',rl:'GATE Overflow - Scheduling'},
+    ]},
+    {id:'os2',name:'Synchronization & Deadlocks',ch:{s:false,p:false,q:false},sub:[
+      {id:'os2a',name:'Critical section, mutex, binary and counting semaphores',done:false,ref:'https://www.geeksforgeeks.org/semaphores-in-process-synchronization/',rl:'GFG - Semaphores'},
+      {id:'os2b',name:'Producer-Consumer, Readers-Writers, Dining Philosophers',done:false,ref:'https://www.geeksforgeeks.org/producer-consumer-solution-using-semaphores-in-os/',rl:'GFG - Classic Problems'},
+      {id:'os2c',name:'Deadlock: 4 conditions, prevention, avoidance, detection',done:false,ref:'https://www.geeksforgeeks.org/introduction-of-deadlock-in-operating-system/',rl:'GFG - Deadlock'},
+      {id:'os2d',name:'Banker\'s algorithm — safety and resource request',done:false,ref:'https://www.geeksforgeeks.org/bankers-algorithm-in-operating-system/',rl:'GFG - Banker\'s Algorithm'},
+    ]},
+    {id:'os3',name:'Memory Management',ch:{s:false,p:false,q:false},sub:[
+      {id:'os3a',name:'Paging: logical→physical address translation, TLB',done:false,ref:'https://www.geeksforgeeks.org/paging-in-operating-system/',rl:'GFG - Paging'},
+      {id:'os3b',name:'Segmentation and segment tables',done:false,ref:'https://www.geeksforgeeks.org/segmentation-in-operating-system/',rl:'GFG - Segmentation'},
+      {id:'os3c',name:'Virtual memory, page fault handling',done:false,ref:'https://www.geeksforgeeks.org/page-replacement-algorithms-in-operating-systems/',rl:'GFG - Virtual Memory'},
+      {id:'os3d',name:'Page replacement: FIFO, LRU, Optimal — Belady\'s anomaly',done:false,ref:'https://www.geeksforgeeks.org/page-replacement-algorithms-in-operating-systems/',rl:'GFG - Page Replacement'},
+    ]},
+    {id:'os4',name:'File Systems',ch:{s:false,p:false,q:false},sub:[
+      {id:'os4a',name:'File allocation: contiguous, linked, indexed',done:false,ref:'https://www.geeksforgeeks.org/file-allocation-methods/',rl:'GFG - File Allocation'},
+      {id:'os4b',name:'Disk scheduling: SSTF, SCAN, C-SCAN',done:false,ref:'https://www.geeksforgeeks.org/disk-scheduling-algorithms/',rl:'GFG - Disk Scheduling'},
+    ]},
+  ]},
+  {id:'dbms',phase:2,icon:'🗄️',name:'DBMS',topics:[
+    {id:'dbms1',name:'ER Model & Relational Algebra',ch:{s:false,p:false,q:false},sub:[
+      {id:'dbms1a',name:'ER diagrams: entities, attributes, relationships, cardinality',done:false,ref:'https://www.geeksforgeeks.org/introduction-of-er-model/',rl:'GFG - ER Model'},
+      {id:'dbms1b',name:'Relational algebra: σ, π, ⋈, ×, ∪, −',done:false,ref:'https://www.geeksforgeeks.org/introduction-of-relational-algebra-in-dbms/',rl:'GFG - Relational Algebra'},
+    ]},
+    {id:'dbms2',name:'SQL',ch:{s:false,p:false,q:false},sub:[
+      {id:'dbms2a',name:'DDL: CREATE, ALTER, DROP; DML: INSERT, UPDATE, DELETE',done:false,ref:'https://www.geeksforgeeks.org/sql-ddl-dql-dml-dcl-tcl-commands/',rl:'GFG - SQL Commands'},
+      {id:'dbms2b',name:'Joins: INNER, LEFT, RIGHT, FULL OUTER, NATURAL',done:false,ref:'https://www.geeksforgeeks.org/sql-join-set-1-inner-left-right-and-full-joins/',rl:'GFG - SQL Joins'},
+      {id:'dbms2c',name:'GROUP BY, HAVING, aggregate functions',done:false,ref:'https://www.geeksforgeeks.org/sql-group-by/',rl:'GFG - Aggregation'},
+      {id:'dbms2d',name:'Subqueries, correlated queries, EXISTS',done:false,ref:'https://www.geeksforgeeks.org/sql-subquery/',rl:'GFG - Subqueries'},
+    ]},
+    {id:'dbms3',name:'Normalization',ch:{s:false,p:false,q:false},sub:[
+      {id:'dbms3a',name:'Functional dependencies, Armstrong\'s axioms',done:false,ref:'https://www.geeksforgeeks.org/functional-dependency-and-attribute-closure/',rl:'GFG - FDs'},
+      {id:'dbms3b',name:'1NF, 2NF, 3NF, BCNF — with examples',done:false,ref:'https://www.geeksforgeeks.org/normal-forms-in-dbms/',rl:'GFG - Normal Forms'},
+      {id:'dbms3c',name:'Finding candidate keys, minimal covers',done:false,ref:'https://www.geeksforgeeks.org/candidate-key-in-dbms/',rl:'GFG - Candidate Keys'},
+    ]},
+    {id:'dbms4',name:'Transactions & Concurrency',ch:{s:false,p:false,q:false},sub:[
+      {id:'dbms4a',name:'ACID properties with examples',done:false,ref:'https://www.geeksforgeeks.org/acid-properties-in-dbms/',rl:'GFG - ACID'},
+      {id:'dbms4b',name:'Conflict and view serializability',done:false,ref:'https://www.geeksforgeeks.org/types-of-schedules-in-dbms/',rl:'GFG - Serializability'},
+      {id:'dbms4c',name:'2-Phase Locking protocol (2PL)',done:false,ref:'https://www.geeksforgeeks.org/two-phase-locking-protocol/',rl:'GFG - 2PL'},
+    ]},
+    {id:'dbms5',name:'Indexing',ch:{s:false,p:false,q:false},sub:[
+      {id:'dbms5a',name:'B-tree and B+ tree structure and operations',done:false,ref:'https://www.geeksforgeeks.org/introduction-of-b-tree/',rl:'GFG - B+ Trees'},
+      {id:'dbms5b',name:'Dense vs sparse indexing',done:false,ref:'https://www.geeksforgeeks.org/indexing-in-databases-set-1/',rl:'GFG - Indexing'},
+    ]},
+  ]},
+  {id:'cn',phase:2,icon:'🌐',name:'Computer Networks',topics:[
+    {id:'cn1',name:'OSI & TCP/IP Models',ch:{s:false,p:false,q:false},sub:[
+      {id:'cn1a',name:'7-layer OSI model — each layer\'s role and protocols',done:false,ref:'https://www.geeksforgeeks.org/layers-of-osi-model/',rl:'GFG - OSI Model'},
+      {id:'cn1b',name:'TCP/IP 4-layer model vs OSI',done:false,ref:'https://www.geeksforgeeks.org/tcp-ip-model/',rl:'GFG - TCP/IP Model'},
+    ]},
+    {id:'cn2',name:'Data Link Layer',ch:{s:false,p:false,q:false},sub:[
+      {id:'cn2a',name:'Error detection: parity, CRC, Hamming code',done:false,ref:'https://www.geeksforgeeks.org/error-detection-in-computer-networks/',rl:'GFG - Error Detection'},
+      {id:'cn2b',name:'Stop-and-Wait, Go-Back-N, Selective Repeat — efficiency formulas',done:false,ref:'https://www.geeksforgeeks.org/sliding-window-protocol/',rl:'GFG - Sliding Window'},
+      {id:'cn2c',name:'CSMA/CD (Ethernet), CSMA/CA (WiFi)',done:false,ref:'https://www.geeksforgeeks.org/multiple-access-protocols-in-computer-network/',rl:'GFG - MAC Protocols'},
+    ]},
+    {id:'cn3',name:'Network Layer',ch:{s:false,p:false,q:false},sub:[
+      {id:'cn3a',name:'IPv4 addressing, subnetting, CIDR, VLSM',done:false,ref:'https://www.geeksforgeeks.org/introduction-of-subnetting/',rl:'GFG - Subnetting'},
+      {id:'cn3b',name:'Routing: Distance Vector (RIP), Link State (OSPF)',done:false,ref:'https://www.geeksforgeeks.org/routing-algorithms/',rl:'GFG - Routing Algorithms'},
+      {id:'cn3c',name:'NAT, DHCP, ARP, ICMP',done:false,ref:'https://www.geeksforgeeks.org/network-address-translation-nat/',rl:'GFG - NAT/ARP'},
+    ]},
+    {id:'cn4',name:'Transport Layer',ch:{s:false,p:false,q:false},sub:[
+      {id:'cn4a',name:'TCP: 3-way handshake, flow control, congestion control',done:false,ref:'https://www.geeksforgeeks.org/tcp-connection-establishment/',rl:'GFG - TCP'},
+      {id:'cn4b',name:'UDP — connectionless, use cases',done:false,ref:'https://www.geeksforgeeks.org/user-datagram-protocol-udp/',rl:'GFG - UDP'},
+      {id:'cn4c',name:'TCP vs UDP comparison — GATE favorite',done:false,ref:'https://www.geeksforgeeks.org/differences-between-tcp-and-udp/',rl:'GFG - TCP vs UDP'},
+    ]},
+    {id:'cn5',name:'Application Layer',ch:{s:false,p:false,q:false},sub:[
+      {id:'cn5a',name:'HTTP, HTTPS, FTP, SMTP, DNS',done:false,ref:'https://www.geeksforgeeks.org/application-layer-in-osi-model/',rl:'GFG - Application Layer'},
+      {id:'cn5b',name:'DNS resolution process',done:false,ref:'https://www.geeksforgeeks.org/domain-name-system-dns-in-application-layer/',rl:'GFG - DNS'},
+    ]},
+  ]},
+  {id:'coa',phase:2,icon:'🔧',name:'Computer Organization & Architecture',topics:[
+    {id:'coa1',name:'CPU Design & ISA',ch:{s:false,p:false,q:false},sub:[
+      {id:'coa1a',name:'Instruction formats and addressing modes',done:false,ref:'https://www.geeksforgeeks.org/computer-organization-machine-instruction/',rl:'GFG - ISA'},
+      {id:'coa1b',name:'Register transfer, ALU design',done:false,ref:'https://www.geeksforgeeks.org/computer-organization-alu-and-data-path/',rl:'GFG - ALU'},
+    ]},
+    {id:'coa2',name:'Pipelining',ch:{s:false,p:false,q:false},sub:[
+      {id:'coa2a',name:'Pipeline stages, speedup, throughput calculation',done:false,ref:'https://www.geeksforgeeks.org/computer-organization-and-architecture-pipelining/',rl:'GFG - Pipelining'},
+      {id:'coa2b',name:'Hazards: structural, data (RAW, WAR, WAW), control',done:false,ref:'https://www.geeksforgeeks.org/computer-organization-and-architecture-pipelining-set-1/',rl:'GFG - Pipeline Hazards'},
+      {id:'coa2c',name:'Stalls, forwarding, branch prediction',done:false,ref:'https://www.geeksforgeeks.org/branch-prediction-in-computer-organization/',rl:'GFG - Branch Prediction'},
+    ]},
+    {id:'coa3',name:'Memory Hierarchy & Cache',ch:{s:false,p:false,q:false},sub:[
+      {id:'coa3a',name:'Direct mapped, fully associative, k-way set associative cache',done:false,ref:'https://www.geeksforgeeks.org/cache-memory-in-computer-organization/',rl:'GFG - Cache'},
+      {id:'coa3b',name:'Tag, index, offset calculations — practice!',done:false,ref:'https://www.geeksforgeeks.org/cache-memory-in-computer-organization/',rl:'GFG - Cache Calculations'},
+      {id:'coa3c',name:'Cache hit time formula: T = h·Tc + (1-h)·Tm',done:false,ref:'https://www.geeksforgeeks.org/cache-memory-in-computer-organization/',rl:'GFG - Hit Time Formula'},
+      {id:'coa3d',name:'Write-back vs write-through policies',done:false,ref:'https://www.geeksforgeeks.org/write-through-and-write-back-in-cache/',rl:'GFG - Write Policies'},
+    ]},
+  ]},
+  {id:'rev',phase:3,icon:'🔄',name:'Revision & PYQ Practice',topics:[
+    {id:'rv1',name:'PYQs — Algorithms & DS (15 years)',ch:{s:false,p:false,q:false},sub:[
+      {id:'rv1a',name:'Sorting, searching, complexity — solve all GATE PYQs',done:false,ref:'https://gateoverflow.in/tag/algorithms',rl:'GATE Overflow - Algorithms'},
+      {id:'rv1b',name:'Graph algorithms — solve all GATE PYQs',done:false,ref:'https://gateoverflow.in/tag/graph-algorithms',rl:'GATE Overflow - Graphs'},
+      {id:'rv1c',name:'Dynamic programming — solve all GATE PYQs',done:false,ref:'https://gateoverflow.in/tag/dynamic-programming',rl:'GATE Overflow - DP'},
+      {id:'rv1d',name:'Trees and heaps — solve all GATE PYQs',done:false,ref:'https://gateoverflow.in/tag/trees',rl:'GATE Overflow - Trees'},
+    ]},
+    {id:'rv2',name:'PYQs — OS (15 years)',ch:{s:false,p:false,q:false},sub:[
+      {id:'rv2a',name:'Scheduling numerical problems',done:false,ref:'https://gateoverflow.in/tag/process-scheduling',rl:'GATE Overflow - Scheduling'},
+      {id:'rv2b',name:'Memory management, paging, page replacement',done:false,ref:'https://gateoverflow.in/tag/memory-management',rl:'GATE Overflow - Memory'},
+      {id:'rv2c',name:'Deadlock and synchronization',done:false,ref:'https://gateoverflow.in/tag/deadlock',rl:'GATE Overflow - Deadlock'},
+    ]},
+    {id:'rv3',name:'PYQs — DBMS (15 years)',ch:{s:false,p:false,q:false},sub:[
+      {id:'rv3a',name:'SQL queries — tricky ones',done:false,ref:'https://gateoverflow.in/tag/sql',rl:'GATE Overflow - SQL'},
+      {id:'rv3b',name:'Normalization and FD problems',done:false,ref:'https://gateoverflow.in/tag/normal-forms',rl:'GATE Overflow - Normal Forms'},
+      {id:'rv3c',name:'Transaction serializability',done:false,ref:'https://gateoverflow.in/tag/transactions',rl:'GATE Overflow - Transactions'},
+    ]},
+    {id:'rv4',name:'PYQs — Networks & COA (15 years)',ch:{s:false,p:false,q:false},sub:[
+      {id:'rv4a',name:'Subnetting, sliding window, error detection',done:false,ref:'https://gateoverflow.in/tag/computer-networks',rl:'GATE Overflow - Networks'},
+      {id:'rv4b',name:'Cache, pipeline, addressing numericals',done:false,ref:'https://gateoverflow.in/tag/co-and-architecture',rl:'GATE Overflow - COA'},
+    ]},
+    {id:'rv5',name:'PYQs — TOC & Compiler (15 years)',ch:{s:false,p:false,q:false},sub:[
+      {id:'rv5a',name:'Automata, regular expressions, pumping lemma',done:false,ref:'https://gateoverflow.in/tag/theory-of-computation',rl:'GATE Overflow - TOC'},
+      {id:'rv5b',name:'Parsing: LL, LR, FIRST/FOLLOW',done:false,ref:'https://gateoverflow.in/tag/compiler-design',rl:'GATE Overflow - Compiler'},
+    ]},
+    {id:'rv6',name:'PYQs — Maths & Aptitude (15 years)',ch:{s:false,p:false,q:false},sub:[
+      {id:'rv6a',name:'Discrete maths, probability, linear algebra',done:false,ref:'https://gateoverflow.in/tag/discrete-mathematics',rl:'GATE Overflow - Discrete Maths'},
+      {id:'rv6b',name:'General Aptitude — all years',done:false,ref:'https://gateoverflow.in/tag/general-aptitude',rl:'GATE Overflow - Aptitude'},
+    ]},
+  ]},
+  {id:'cd',phase:3,icon:'⚙️',name:'Compiler Design',topics:[
+    {id:'cd1',name:'Lexical & Syntax Analysis',ch:{s:false,p:false,q:false},sub:[
+      {id:'cd1a',name:'Tokens, lexemes, patterns, LEX tool',done:false,ref:'https://www.geeksforgeeks.org/introduction-of-lexical-analysis/',rl:'GFG - Lexical Analysis'},
+      {id:'cd1b',name:'FIRST and FOLLOW set computation',done:false,ref:'https://www.geeksforgeeks.org/first-set-in-syntax-analysis/',rl:'GFG - FIRST/FOLLOW'},
+      {id:'cd1c',name:'LL(1) parsing table construction',done:false,ref:'https://www.geeksforgeeks.org/construction-of-ll1-parsing-table/',rl:'GFG - LL(1)'},
+      {id:'cd1d',name:'SLR, CLR, LALR parsing — items and tables',done:false,ref:'https://www.geeksforgeeks.org/lr-1-canonical-collection-of-items/',rl:'GFG - LR Parsing'},
+    ]},
+    {id:'cd2',name:'Semantic Analysis & Code Generation',ch:{s:false,p:false,q:false},sub:[
+      {id:'cd2a',name:'Syntax-directed definitions (SDD)',done:false,ref:'https://www.geeksforgeeks.org/syntax-directed-translation/',rl:'GFG - SDT'},
+      {id:'cd2b',name:'Three-address code generation',done:false,ref:'https://www.geeksforgeeks.org/three-address-code-in-compiler-design/',rl:'GFG - 3-Address Code'},
+      {id:'cd2c',name:'Peephole optimization, loop optimization',done:false,ref:'https://www.geeksforgeeks.org/code-optimization-in-compiler-design/',rl:'GFG - Code Optimization'},
+    ]},
+  ]},
+  {id:'mock',phase:4,icon:'🧪',name:'Mock Tests & Final Prep',topics:[
+    {id:'mock1',name:'Full-Length Mock Test — Week 1',ch:{s:false,p:false,q:false},sub:[
+      {id:'mock1a',name:'Take 3-hour timed test (65 Qs, no breaks)',done:false,ref:'https://www.made-easy.in/test-series/',rl:'Made Easy Test Series'},
+      {id:'mock1b',name:'Calculate score and check rank in percentile',done:false,ref:'https://ace.online/test-series',rl:'ACE Academy Test Series'},
+      {id:'mock1c',name:'Analyze every wrong answer — note the concept',done:false,ref:'https://gateoverflow.in/',rl:'GATE Overflow'},
+    ]},
+    {id:'mock2',name:'Full-Length Mock Test — Week 2',ch:{s:false,p:false,q:false},sub:[
+      {id:'mock2a',name:'Take 3-hour timed test',done:false,ref:'https://www.made-easy.in/test-series/',rl:'Made Easy Test Series'},
+      {id:'mock2b',name:'Focus: finish paper in 2h45m, save 15min for review',done:false,ref:'',rl:''},
+      {id:'mock2c',name:'Identify recurring weak subject and revise',done:false,ref:'',rl:''},
+    ]},
+    {id:'mock3',name:'Speed Drills — Aptitude (Daily)',ch:{s:false,p:false,q:false},sub:[
+      {id:'mock3a',name:'Verbal: 15 questions in 10 minutes daily',done:false,ref:'https://www.geeksforgeeks.org/gate-general-aptitude/',rl:'GFG - Aptitude'},
+      {id:'mock3b',name:'Numerical: ratio, percentage, series daily',done:false,ref:'https://www.indiabix.com/aptitude/questions-and-answers/',rl:'IndiaBix - Numerical'},
+      {id:'mock3c',name:'Previous 15 years GATE aptitude PYQs',done:false,ref:'https://gateoverflow.in/tag/general-aptitude',rl:'GATE Overflow - Aptitude'},
+    ]},
+    {id:'mock4',name:'Final Week Strategy',ch:{s:false,p:false,q:false},sub:[
+      {id:'mock4a',name:'Revise formula sheet — COA, CN, OS key formulas',done:false,ref:'',rl:''},
+      {id:'mock4b',name:'Do NOT start new topics — only revise',done:false,ref:'',rl:''},
+      {id:'mock4c',name:'Sleep 8hrs, stop studying 1 day before exam',done:false,ref:'',rl:''},
+    ]},
+  ]},
+  {id:'ga',phase:4,icon:'🧩',name:'General Aptitude',topics:[
+    {id:'ga1',name:'Verbal Ability',ch:{s:false,p:false,q:false},sub:[
+      {id:'ga1a',name:'Reading comprehension — 1 passage daily',done:false,ref:'https://www.indiabix.com/verbal-ability/questions-and-answers/',rl:'IndiaBix - Verbal'},
+      {id:'ga1b',name:'Sentence correction and error spotting',done:false,ref:'https://www.geeksforgeeks.org/gate-general-aptitude/',rl:'GFG - Verbal Aptitude'},
+      {id:'ga1c',name:'Critical reasoning and inference',done:false,ref:'https://gateoverflow.in/tag/verbal-aptitude',rl:'GATE Overflow - Verbal'},
+    ]},
+    {id:'ga2',name:'Numerical Aptitude',ch:{s:false,p:false,q:false},sub:[
+      {id:'ga2a',name:'Ratio, proportion, percentages, profit-loss',done:false,ref:'https://www.indiabix.com/aptitude/questions-and-answers/',rl:'IndiaBix - Aptitude'},
+      {id:'ga2b',name:'Time & work, speed & distance',done:false,ref:'https://www.geeksforgeeks.org/quantitative-aptitude/',rl:'GFG - Quantitative'},
+      {id:'ga2c',name:'Number series, data interpretation',done:false,ref:'https://gateoverflow.in/tag/numerical-aptitude',rl:'GATE Overflow - Numerical'},
+    ]},
+  ]},
+];
 
-window._lastLocalSave = 0;
+/* STATE */
+let C=[], AP=1;
 
-function lsLoad(){try{const d=localStorage.getItem('gbv4');if(d)Object.assign(window.S,JSON.parse(d));}catch(e){}}
-function lsSave(){try{localStorage.setItem('gbv4',JSON.stringify(window.S));window._lastLocalSave=Date.now();}catch(e){}}
-function save(){lsSave();if(window.fbSave)window.fbSave(window.S);}
+function sv(){try{localStorage.setItem('g27v2',JSON.stringify(C));}catch(e){}}
+function ld(){try{const d=localStorage.getItem('g27v2');if(d)C=JSON.parse(d);else C=JSON.parse(JSON.stringify(DEF));}catch(e){C=JSON.parse(JSON.stringify(DEF));}}
 
-/* ══════════════
-   SYNC STATUS
-══════════════ */
-function setSyncStatus(status){
-  const dot=document.getElementById('syncdot');
-  const bar=document.getElementById('syncbar');
-  if(!dot)return;
-  dot.className='sync-dot '+status;
-  bar.className='sync-bar '+status;
-  if(status==='synced'){setTimeout(()=>{bar.className='sync-bar';},2000);}
+/* PROGRESS */
+function subProg(s){
+  let t=0,d=0;
+  s.topics.forEach(t2=>{ Object.values(t2.ch).forEach(v=>{t++;if(v)d++;}); });
+  return {t,d,pct:t?Math.round(d/t*100):0};
+}
+function phaseProg(pid){
+  let t=0,d=0;
+  C.filter(s=>s.phase===pid).forEach(s=>{const p=subProg(s);t+=p.t;d+=p.d;});
+  return {t,d,pct:t?Math.round(d/t*100):0};
+}
+function overall(){
+  let t=0,d=0;
+  C.forEach(s=>{const p=subProg(s);t+=p.t;d+=p.d;});
+  return {t,d,pct:t?Math.round(d/t*100):0};
+}
+function topicCount(){
+  let t=0,d=0;
+  C.forEach(s=>s.topics.forEach(tp=>{t++;if(tp.ch.s&&tp.ch.p&&tp.ch.q)d++;}));
+  return {t,d};
 }
 
-let toastTimer=null;
-function showToast(msg){
-  const t=document.getElementById('toast');
-  t.textContent=msg;t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+/* RENDER */
+function renderAll(){
+  renderHeader();
+  renderTabs();
+  renderPhaseCard();
+  render();
 }
 
-/* ══════════════
-   NAVIGATION
-══════════════ */
-function go(page,el){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
-  document.querySelectorAll('.ni,.bni').forEach(n=>n.classList.remove('on'));
-  const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('on');
-  document.getElementById('cnt').scrollTop=0;
-  document.querySelectorAll('[data-p="'+page+'"]').forEach(n=>n.classList.add('on'));
-  if(el)el.classList.add('on');
-  if(page==='dashboard')rdash();
-  if(page==='subjects')rsubjs();
-  if(page==='pyqs')rpyqs();
-  if(page==='planner')rplanner();
-  if(page==='notes')rnotes();
-  if(page==='formula')rformulas();
-}
-function showMore(){document.getElementById('mov').classList.add('on');}
-function closeMore(){document.getElementById('mov').classList.remove('on');}
-
-/* ══════════════
-   COUNTDOWN
-══════════════ */
-function initCD(){
-  const d=Math.max(0,Math.floor((new Date('2027-02-01')-new Date())/86400000));
-  ['cdd','mcd'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=d;});
-  const cb=document.getElementById('cdb');if(cb)cb.textContent=d+' days';
+function renderHeader(){
+  const tc=topicCount();
+  document.getElementById('h-done').textContent=tc.d;
+  document.getElementById('h-total').textContent=tc.t;
+  const days=Math.max(0,Math.floor((new Date('2027-02-01')-new Date())/86400000));
+  document.getElementById('days-pill').textContent=days+' days';
+  const ov=overall();
+  document.getElementById('ob-fill').style.width=ov.pct+'%';
+  document.getElementById('ob-pct').textContent=ov.pct+'%';
 }
 
-/* ══════════════
-   OFFLINE DETECTION
-══════════════ */
-function checkOnline(){
-  const b=document.getElementById('offline-banner');
-  if(!navigator.onLine){b.classList.add('show');setSyncStatus('error');}
-  else{b.classList.remove('show');}
-}
-window.addEventListener('online',()=>{checkOnline();if(window.fbSave)window.fbSave(window.S);showToast('🌐 Back online — syncing...');});
-window.addEventListener('offline',()=>{checkOnline();showToast('📵 Offline mode — saving locally');});
-
-/* ══════════════
-   DASHBOARD
-══════════════ */
-function rdash(){
-  const S=window.S;
-  document.getElementById('xpv').textContent=S.xp;
-  document.getElementById('stv').textContent=S.streak;
-  document.getElementById('sg').innerHTML=[
-    {ic:'📖',v:S.topicsDone,l:'Topics Done'},{ic:'🧠',v:S.qsSolved,l:'Qs Solved'},
-    {ic:'⏱️',v:parseFloat(S.hrs||0).toFixed(1),l:'Hours Studied'},
-    {ic:'🎯',v:(S.qsSolved>0?Math.round(S.correct/S.qsSolved*100):0)+'%',l:'Accuracy'},
-  ].map(x=>`<div class="sc2"><div class="si">${x.ic}</div><div class="sv">${x.v}</div><div class="sl">${x.l}</div></div>`).join('');
-  document.getElementById('dsp').innerHTML=SUBJS.map(s=>`
-    <div class="pr">
-      <div class="pn">${s.icon} ${s.name.length>13?s.name.slice(0,13)+'…':s.name}</div>
-      <div class="pb"><div class="pf" style="width:${S.sp[s.id]||0}%;background:${s.col}"></div></div>
-      <div class="pp">${S.sp[s.id]||0}%</div>
-    </div>`).join('');
-  document.getElementById('dtasks').innerHTML=S.tasks.slice(0,4).map(t=>`
-    <div class="ti ${t.done?'dn':''}" onclick="togTask(${t.id})">
-      <div class="tc3">${t.done?'✓':''}</div>
-      <div class="tt">${t.text}</div>
-      <div class="tp">${t.tag}</div>
-    </div>`).join('');
-  rChart('dc',S.mockScores,'M');
+function renderTabs(){
+  const el=document.getElementById('phase-tabs');
+  el.innerHTML=PHASES.map(p=>{
+    const pg=phaseProg(p.id);
+    return `<div class="ptab ${p.id===AP?'on':''}" data-p="${p.id}" onclick="setPhase(${p.id})">${p.name}<span class="ptab-pct">${pg.pct}%</span></div>`;
+  }).join('');
 }
 
-function rChart(id,scores,pfx){
-  const el=document.getElementById(id);if(!el)return;
-  if(!scores||!scores.length){el.innerHTML='<div style="font-family:var(--ff-m);font-size:10px;color:var(--text3);align-self:center;padding-bottom:18px">No data yet</div>';return;}
-  const mx=Math.max(...scores,1);
-  el.innerHTML=scores.map((s,i)=>`<div class="bcb" style="height:${Math.round(s/mx*100)}%" title="${pfx}${i+1}: ${s}"><span>${pfx}${i+1}</span></div>`).join('');
-}
-
-function togTask(id){
-  const t=window.S.tasks.find(t=>t.id===id);if(!t)return;
-  t.done=!t.done;if(t.done){window.S.xp+=10;updateStreak();}
-  save();rdash();ratasks();
-}
-
-function updateStreak(){
-  const today=new Date().toISOString().slice(0,10);
-  if(window.S.lastActiveDay!==today){window.S.lastActiveDay=today;window.S.streak=(window.S.streak||0)+1;}
-}
-
-/* ══════════════
-   SUBJECTS
-══════════════ */
-function rsubjs(){
-  document.getElementById('sgw').style.display='block';
-  document.getElementById('sdw').style.display='none';
-  document.getElementById('sgg').innerHTML=SUBJS.map(s=>`
-    <div class="scard" onclick="showS('${s.id}')" style="--c:${s.col}">
-      <style>.scard[onclick*="${s.id}"]::before{background:${s.col}}</style>
-      <div class="sci">${s.icon}</div><div class="scn">${s.name}</div>
-      <div class="scm">${s.wt} · ${s.topics.length} topics</div>
-      <div class="scp"><div class="scf" style="width:${window.S.sp[s.id]||0}%;background:${s.col}"></div></div>
-      <div class="scpc">${window.S.sp[s.id]||0}% complete</div>
-    </div>`).join('');
-}
-
-function showS(id){
-  const s=SUBJS.find(s=>s.id===id);
-  document.getElementById('sgw').style.display='none';
-  const dw=document.getElementById('sdw');dw.style.display='block';
-  const done=Math.round((window.S.sp[id]||0)/100*s.topics.length);
-  dw.innerHTML=`
-    <button class="bk" onclick="rsubjs()">← All Subjects</button>
-    <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:15px">
-      <div style="font-size:36px">${s.icon}</div>
-      <div><div style="font-family:var(--ff-h);font-size:22px;letter-spacing:1px">${s.name}</div>
-      <span class="tag tf" style="margin-top:4px;display:inline-block">${s.wt}</span>
-      <div style="font-size:11px;color:var(--text3);margin-top:5px">${done}/${s.topics.length} topics done</div></div>
+function renderPhaseCard(){
+  const p=PHASES.find(x=>x.id===AP);
+  const pg=phaseProg(AP);
+  document.getElementById('phase-card').innerHTML=`
+    <div>
+      <div class="pc-badge" style="background:${p.col}">Phase ${p.id}</div>
+      <div class="pc-title">${p.name}</div>
+      <div class="pc-dur">${p.dur}</div>
     </div>
-    <div class="tlist">${s.topics.map((t,i)=>{
-      const isDone=i<Math.floor((window.S.sp[id]||0)/100*s.topics.length);
-      return `<div class="topi" onclick="togTopic('${id}',${i},${s.topics.length})">
-        <div class="tdot ${isDone?'dn':'td'}">${isDone?'✓':'○'}</div>
-        <div class="tn">${t}</div><span style="color:var(--text3);font-size:12px">›</span>
+    <div class="pc-right">
+      <div class="pc-pct" style="color:${p.col}">${pg.pct}%</div>
+      <div class="pc-sub">complete</div>
+      <div class="pc-bar"><div class="pc-bar-fill" style="width:${pg.pct}%;background:${p.col}"></div></div>
+    </div>`;
+}
+
+function render(){
+  const q=document.getElementById('search').value.toLowerCase().trim();
+  const subjs=C.filter(s=>s.phase===AP);
+  const el=document.getElementById('list');
+  if(!subjs.length){el.innerHTML='<div class="empty"><div class="empty-icon">📭</div>No subjects in this phase.</div>';return;}
+
+  const col=PHASES.find(p=>p.id===AP)?.col||'#2563eb';
+  const R=16,circ=2*Math.PI*R;
+
+  el.innerHTML=subjs.map(s=>{
+    const pg=subProg(s);
+    const off=circ-(pg.pct/100)*circ;
+    const fTopics=q?s.topics.filter(t=>t.name.toLowerCase().includes(q)):s.topics;
+    if(q&&!fTopics.length)return '';
+
+    const topicsHtml=fTopics.map(t=>{
+      const allDone=t.ch.s&&t.ch.p&&t.ch.q;
+      const subsHtml=t.sub.map(st=>`
+        <div class="sub-item">
+          <div class="sub-chk ${st.done?'on':''}" onclick="togSub('${s.id}','${t.id}','${st.id}')">${st.done?'✓':''}</div>
+          <div class="sub-content">
+            <div class="sub-name ${st.done?'struck':''}">${st.name}</div>
+            ${st.ref?`<a class="sub-ref" href="${st.ref}" target="_blank" rel="noopener">📖 ${st.rl||'Reference'}</a>`:''}
+          </div>
+          <button class="sub-del" onclick="delSub('${s.id}','${t.id}','${st.id}')" title="Remove">✕</button>
+        </div>`).join('');
+
+      return `<div class="topic" id="tp-${t.id}">
+        <div class="topic-head">
+          <button class="expand-btn" id="eb-${t.id}" onclick="togExpand('${t.id}')">›</button>
+          <span class="topic-name ${allDone?'struck':''}">${t.name}</span>
+          <div class="checks" onclick="event.stopPropagation()">
+            <div class="cpill ${t.ch.s?'on':''}" onclick="togCh('${s.id}','${t.id}','s')" title="Theory studied">
+              <span class="ci">📖</span><span> Study</span></div>
+            <div class="cpill ${t.ch.p?'on':''}" onclick="togCh('${s.id}','${t.id}','p')" title="Problems done">
+              <span class="ci">✏️</span><span> Problems</span></div>
+            <div class="cpill ${t.ch.q?'on':''}" onclick="togCh('${s.id}','${t.id}','q')" title="PYQs done">
+              <span class="ci">📜</span><span> PYQs</span></div>
+          </div>
+          <button class="tdel" onclick="event.stopPropagation();delTopic('${s.id}','${t.id}')" title="Delete">✕</button>
+        </div>
+        <div class="sub-wrap" id="sw-${t.id}">
+          ${subsHtml}
+          <div class="add-sub-row">
+            <input class="add-sub-in" id="asi-${t.id}" placeholder="Add subtopic…" onkeydown="if(event.key==='Enter')addSub('${s.id}','${t.id}')">
+            <button class="add-sub-btn" onclick="addSub('${s.id}','${t.id}')">+ Add</button>
+          </div>
+        </div>
       </div>`;
-    }).join('')}</div>`;
+    }).join('');
+
+    return `<div class="subj-wrap" id="sw2-${s.id}">
+      <div class="subj-head" id="sh-${s.id}" onclick="togSubj('${s.id}')">
+        <span class="subj-icon">${s.icon}</span>
+        <span class="subj-name">${s.name}</span>
+        <span class="subj-meta">${s.topics.length} topics</span>
+        <div class="ring">
+          <svg viewBox="0 0 36 36">
+            <circle class="rb" cx="18" cy="18" r="${R}" stroke-dasharray="${circ}" stroke-dashoffset="0"/>
+            <circle class="rf" cx="18" cy="18" r="${R}" stroke="${col}" stroke-dasharray="${circ}" stroke-dashoffset="${off}"/>
+          </svg>
+          <div class="ring-pct">${pg.pct}%</div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="topics-body" id="tb-${s.id}">${topicsHtml}</div>
+    </div>`;
+  }).join('');
 }
 
-function togTopic(sid,idx,total){
-  const cur=window.S.sp[sid]||0,was=Math.floor(cur/100*total);
-  const nw=idx<was?was-1:was+1;
-  window.S.sp[sid]=Math.round(Math.max(0,Math.min(nw,total))/total*100);
-  window.S.topicsDone=Object.values(window.S.sp).reduce((a,p)=>a+Math.round(p/100*(SUBJS.find(s=>s.id===Object.keys(window.S.sp)[Object.values(window.S.sp).indexOf(p)])?.topics.length||1)),0);
-  window.S.xp+=15;updateStreak();save();showS(sid);
+/* INTERACTIONS */
+function setPhase(id){AP=id;document.getElementById('search').value='';renderAll();}
+
+function togSubj(id){
+  document.getElementById('sh-'+id).classList.toggle('open');
+  document.getElementById('tb-'+id).classList.toggle('open');
 }
 
-/* ══════════════
-   QUIZ
-══════════════ */
-let Q={qs:[],idx:0,sel:null,done:false};
-function startQ(){
-  document.getElementById('ms2').style.display='none';
-  document.getElementById('qw').style.display='block';
-  Q.qs=[...PYQS].sort(()=>Math.random()-.5);
-  Q.idx=0;Q.sel=null;Q.done=false;window.S.correct=0;window.S.wrong=0;upSc();rQ();
-}
-function rQ(){
-  const q=Q.qs[Q.idx];if(!q){endQ();return;}
-  document.getElementById('qprog').textContent=`Question ${Q.idx+1} of ${Q.qs.length}`;
-  document.getElementById('qcard').innerHTML=`
-    <div class="qm"><span class="tag tc">${q.subj}</span><span class="tag tg">GATE ${q.yr}</span>
-    <span class="tag" style="color:var(--text3);background:var(--s3)">${q.m}M</span>
-    <span class="qn">Q${Q.idx+1}/${Q.qs.length}</span></div>
-    <div class="qt">${q.q}</div>
-    <div class="opts">${q.opts.map((o,i)=>`
-      <div class="opt" id="o${i}" onclick="selO(${i})">
-        <div class="ol">${String.fromCharCode(65+i)}</div><div class="otx">${o}</div>
-      </div>`).join('')}</div>
-    <div class="exp" id="expbox"><div class="exl">💡 Explanation</div><div class="ext">${q.exp}</div></div>`;
-  Q.sel=null;Q.done=false;
-  document.getElementById('subbtn').style.display='inline-flex';
-  document.getElementById('nxtbtn').style.display='none';
-}
-function selO(i){if(Q.done)return;Q.sel=i;document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));document.getElementById('o'+i).classList.add('sel');}
-function subAns(){
-  if(Q.sel===null){showToast('⚠ Pick an option first!');return;}
-  const q=Q.qs[Q.idx];Q.done=true;const ok=Q.sel===q.ans;
-  document.getElementById('o'+Q.sel).classList.add(ok?'ok':'no');
-  if(!ok)document.getElementById('o'+q.ans).classList.add('ok');
-  document.getElementById('expbox').classList.add('on');
-  if(ok){window.S.correct++;window.S.xp+=5;}else window.S.wrong++;
-  window.S.qsSolved++;updateStreak();upSc();save();
-  document.getElementById('subbtn').style.display='none';
-  document.getElementById('nxtbtn').style.display='inline-flex';
-}
-function nxtQ(){Q.idx++;if(Q.idx>=Q.qs.length){endQ();return;}rQ();}
-function endQ(){document.getElementById('qw').style.display='none';document.getElementById('ms2').style.display='block';rdash();}
-function upSc(){document.getElementById('scor').textContent=window.S.correct;document.getElementById('swrg').textContent=window.S.wrong;document.getElementById('xpv').textContent=window.S.xp;}
-
-/* ══════════════
-   PYQs
-══════════════ */
-let pf='All';
-function rpyqs(){
-  const ss=['All',...new Set(PYQS.map(p=>p.subj))];
-  document.getElementById('pyqf').innerHTML=ss.map(s=>`<div class="fb ${s===pf?'on':''}" onclick="spf('${s}')">${s}</div>`).join('');
-  const list=pf==='All'?PYQS:PYQS.filter(p=>p.subj===pf);
-  document.getElementById('pyql').innerHTML=list.map((p,i)=>`
-    <div class="pyq" onclick="jpyq(${PYQS.indexOf(p)})">
-      <div class="pyy">GATE ${p.yr}</div>
-      <div style="flex:1;min-width:0"><div class="pyq-q">${p.q}</div>
-      <div class="pyr"><span class="tag tc">${p.subj}</span><span style="font-family:var(--ff-m);font-size:9px;color:var(--text3)">${p.m}M</span></div></div>
-    </div>`).join('');
-}
-function spf(f){pf=f;rpyqs();}
-function jpyq(i){
-  go('practice',document.querySelector('[data-p="practice"]'));
-  Q.qs=[PYQS[i]];Q.idx=0;Q.sel=null;Q.done=false;window.S.correct=0;window.S.wrong=0;upSc();
-  document.getElementById('ms2').style.display='none';
-  document.getElementById('qw').style.display='block';rQ();
+function togExpand(id){
+  document.getElementById('eb-'+id).classList.toggle('open');
+  document.getElementById('sw-'+id).classList.toggle('open');
 }
 
-/* ══════════════
-   MOCK
-══════════════ */
-function logMock(){
-  const s=prompt('Enter your mock score (0–100):');
-  if(s&&!isNaN(s)&&s>=0&&s<=100){
-    window.S.mockScores.push(parseFloat(s));
-    save();rChart('mch',window.S.mockScores,'M');
-    document.getElementById('mem').style.display='none';
-    showToast('✓ Mock score saved!');
-  }
-}
-
-/* ══════════════
-   PLANNER
-══════════════ */
-function rplanner(){
-  const now=new Date(),days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  let h='';
-  for(let i=-3;i<=3;i++){
-    const d=new Date(now);d.setDate(d.getDate()+i);
-    const k=d.toISOString().slice(0,10),hrs=window.S.studyLog[k]||0;
-    h+=`<div class="dc ${i===0?'td':''} ${hrs>0?'lg':''}"><div class="ddn">${days[d.getDay()]}</div><div class="dnum">${d.getDate()}</div><div class="dh">${hrs?hrs+'h':'—'}</div></div>`;
-  }
-  document.getElementById('wstrip').innerHTML=h;
-  ratasks();
-  document.getElementById('tline').innerHTML=PHASES.map(p=>`
-    <div class="tlr"><div class="tldot ${p.s==='done'?'dn':p.s==='now'?'nw':''}"></div>
-    <div><div class="tln">${p.n}</div><div class="tld">${p.d}</div>
-    <div class="tlt">${p.tags.map(t=>`<span class="tltt">${t}</span>`).join('')}</div></div></div>`).join('');
-}
-function ratasks(){
-  const el=document.getElementById('atasks');if(!el)return;
-  el.innerHTML=window.S.tasks.map(t=>`
-    <div class="ti ${t.done?'dn':''}" onclick="togTask(${t.id})">
-      <div class="tc3">${t.done?'✓':''}</div><div class="tt">${t.text}</div><div class="tp">${t.tag}</div>
-    </div>`).join('');
-}
-function addTask(){
-  const inp=document.getElementById('tin'),txt=inp.value.trim();if(!txt)return;
-  window.S.tasks.push({id:Date.now(),text:txt,done:false,tag:'Study'});
-  inp.value='';save();ratasks();rdash();showToast('✓ Task added');
-}
-function logHrs(){
-  const h=prompt('Hours studied today:');
-  if(h&&!isNaN(h)&&h>0&&h<=24){
-    const k=new Date().toISOString().slice(0,10);
-    window.S.studyLog[k]=(parseFloat(window.S.studyLog[k]||0)+parseFloat(h)).toFixed(1);
-    window.S.hrs=(parseFloat(window.S.hrs||0)+parseFloat(h)).toFixed(1);
-    updateStreak();save();rplanner();rdash();showToast(`✓ +${h}h logged!`);
-  }
-}
-
-/* ══════════════
-   NOTES
-══════════════ */
-function rnotes(){
-  document.getElementById('nlist').innerHTML=window.S.notes.map((n,i)=>`
-    <div class="nli ${i===window.S.cn?'on':''}" onclick="openNote(${i})">
-      <div class="nlt">${n.title||'Untitled'}</div>
-      <div class="nls">${n.subj||'No subject'}</div>
-    </div>`).join('');
-  openNote(window.S.cn);
-}
-function openNote(i){
-  window.S.cn=i;const n=window.S.notes[i];if(!n)return;
-  document.getElementById('ntitle').value=n.title||'';
-  document.getElementById('nsubj').value=n.subj||'';
-  document.getElementById('nbody').value=n.body||'';
-  document.querySelectorAll('.nli').forEach((el,j)=>el.classList.toggle('on',j===i));
-}
-function addNote(){window.S.notes.unshift({id:Date.now(),title:'',subj:'',body:''});window.S.cn=0;save();rnotes();showToast('✓ New note created');}
-function saveNote(){
-  const n=window.S.notes[window.S.cn];if(!n)return;
-  n.title=document.getElementById('ntitle').value;
-  n.subj=document.getElementById('nsubj').value;
-  n.body=document.getElementById('nbody').value;
-  save();
-  const li=document.querySelectorAll('.nli')[window.S.cn];
-  if(li)li.querySelector('.nlt').textContent=n.title||'Untitled';
-}
-
-/* ══════════════
-   FORMULAS
-══════════════ */
-function rformulas(){
-  document.getElementById('fgrid').innerHTML=FORMS.map(f=>`
-    <div class="card"><div class="ct" style="color:${f.c}">${f.s}</div>
-    ${f.items.map(i=>`<div style="margin-bottom:10px"><div style="font-size:12px;color:var(--text2)">${i.n}</div><div class="fb2">${i.f}</div></div>`).join('')}
-    </div>`).join('');
-}
-
-/* ══════════════
-   INIT
-══════════════ */
-async function init(){
-  // 1. Load from localStorage immediately
-  lsLoad();
-  initCD();checkOnline();
-
-  // 2. Wait briefly for Firebase module to load, then fetch from cloud
-  let attempts=0;
-  while(!window.fbLoaded && attempts<20){
-    await new Promise(r=>setTimeout(r,200));
-    attempts++;
-  }
-
-  if(window.fbLoad){
-    await window.fbLoad();
-  }
-
-  // 3. Render everything
-  rdash();
-
-  // 4. Hide loading screen
+function reopen(sid,tid){
   setTimeout(()=>{
-    document.getElementById('loading').classList.add('hide');
-    document.getElementById('app').style.opacity='1';
-    setTimeout(()=>document.getElementById('loading').style.display='none',500);
-  },800);
+    document.getElementById('sh-'+sid)?.classList.add('open');
+    document.getElementById('tb-'+sid)?.classList.add('open');
+    if(tid){
+      document.getElementById('eb-'+tid)?.classList.add('open');
+      document.getElementById('sw-'+tid)?.classList.add('open');
+    }
+  },10);
 }
 
-// Register service worker
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('SW failed:',e));
+function togCh(sid,tid,key){
+  const s=C.find(x=>x.id===sid),t=s?.topics.find(x=>x.id===tid);if(!t)return;
+  t.ch[key]=!t.ch[key];sv();renderAll();reopen(sid,null);
 }
 
-init();
+function togSub(sid,tid,stid){
+  const s=C.find(x=>x.id===sid),t=s?.topics.find(x=>x.id===tid),st=t?.sub.find(x=>x.id===stid);
+  if(!st)return;st.done=!st.done;sv();renderAll();reopen(sid,tid);
+}
+
+function delTopic(sid,tid){
+  if(!confirm('Delete this topic?'))return;
+  const s=C.find(x=>x.id===sid);if(!s)return;
+  s.topics=s.topics.filter(t=>t.id!==tid);sv();renderAll();reopen(sid,null);
+}
+
+function delSub(sid,tid,stid){
+  const s=C.find(x=>x.id===sid),t=s?.topics.find(x=>x.id===tid);if(!t)return;
+  t.sub=t.sub.filter(x=>x.id!==stid);sv();renderAll();reopen(sid,tid);
+}
+
+function addSub(sid,tid){
+  const inp=document.getElementById('asi-'+tid),name=inp?.value.trim();if(!name)return;
+  const s=C.find(x=>x.id===sid),t=s?.topics.find(x=>x.id===tid);if(!t)return;
+  t.sub.push({id:'st'+Date.now(),name,done:false,ref:'',rl:''});
+  sv();renderAll();reopen(sid,tid);
+}
+
+/* MODAL */
+function openModal(){
+  const sel=document.getElementById('m-subj');
+  sel.innerHTML=C.filter(s=>s.phase===AP).map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('m-name').value='';
+  document.getElementById('modal').classList.add('open');
+  setTimeout(()=>document.getElementById('m-name').focus(),50);
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function saveModal(){
+  const name=document.getElementById('m-name').value.trim();
+  const sid=document.getElementById('m-subj').value;
+  if(!name){alert('Enter a topic name.');return;}
+  const s=C.find(x=>x.id===sid);if(!s)return;
+  s.topics.push({id:'t'+Date.now(),name,ch:{s:false,p:false,q:false},sub:[]});
+  sv();closeModal();renderAll();reopen(sid,null);
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  if(e.key==='Enter'&&document.getElementById('modal').classList.contains('open'))saveModal();
+});
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+ld();renderAll();
 </script>
 </body>
 </html>
