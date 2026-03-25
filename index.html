@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ff4d1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brahmastra">
+<meta name="description" content="Your complete GATE CS 2027 preparation app">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>GATE Brahmastra · CS 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#080b12;--s1:#0d1120;--s2:#131826;--s3:#1c2235;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --fire:#ff4d1c;--fire2:#ff7a45;--cyan:#00d4ff;--gold:#ffc043;
+  --green:#00e5a0;--red:#ff4d6d;--purple:#9d7cff;
+  --text:#eef0f8;--text2:#8b91ab;--text3:#454c65;
+  --ff-h:'Bebas Neue',sans-serif;--ff-b:'Outfit',sans-serif;--ff-m:'JetBrains Mono',monospace;
+  --nav:60px;--top:52px;--r:14px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--ff-b);color:var(--text);}
+#app{display:flex;flex-direction:column;height:100%;}
+
+/* ── SYNC STATUS BAR ── */
+.sync-bar{
+  position:fixed;top:0;left:0;right:0;height:3px;z-index:999;
+  background:transparent;transition:background .3s;
+}
+.sync-bar.syncing{background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:sweep 1.2s infinite;}
+.sync-bar.synced{background:var(--green);animation:fade 1s ease .5s forwards;}
+.sync-bar.error{background:var(--red);}
+@keyframes sweep{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes fade{to{opacity:0}}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--s3);border:1px solid var(--border2);border-radius:20px;
+  padding:8px 18px;font-size:12px;color:var(--text2);
+  opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── TOPBAR ── */
+.topbar{flex-shrink:0;background:var(--s1);border-bottom:1px solid var(--border);height:var(--top);padding:0 14px;display:flex;align-items:center;justify-content:space-between;z-index:200;}
+.logo{font-family:var(--ff-h);font-size:20px;letter-spacing:1px;}
+.logo span{color:var(--fire);}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.xp-pill{background:var(--s3);border:1px solid var(--border2);border-radius:20px;padding:4px 10px;font-family:var(--ff-m);font-size:11px;color:var(--gold);display:flex;align-items:center;gap:5px;}
+.xp-pill .sep{color:var(--text3);}
+.xp-pill .sr{color:var(--fire);}
+.cd-badge{display:none;background:rgba(255,77,28,.12);border:1px solid rgba(255,77,28,.25);border-radius:8px;padding:3px 9px;font-family:var(--ff-m);font-size:10px;color:var(--fire);}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);transition:background .3s;flex-shrink:0;}
+.sync-dot.online{background:var(--green);}
+.sync-dot.syncing{background:var(--gold);animation:pulse .8s infinite;}
+.sync-dot.error{background:var(--red);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── LAYOUT ── */
+.layout{flex:1;display:flex;overflow:hidden;min-height:0;}
+.sidebar{width:195px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--border);display:none;flex-direction:column;overflow-y:auto;padding:10px 0;}
+.ngl{font-family:var(--ff-m);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;padding:10px 15px 3px;}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 15px;cursor:pointer;border-left:2px solid transparent;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s;user-select:none;}
+.ni:hover{color:var(--text);background:var(--s2);}
+.ni.on{color:var(--fire);border-left-color:var(--fire);background:rgba(255,77,28,.07);}
+.ni .ic{font-size:15px;width:18px;text-align:center;}
+.scd{margin:auto 12px 12px;background:var(--s2);border:1px solid var(--border2);border-radius:10px;padding:12px;text-align:center;}
+.scd-d{font-family:var(--ff-h);font-size:34px;color:var(--fire);line-height:1;}
+.scd-l{font-family:var(--ff-m);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.page{display:none;padding:14px;animation:fu .2s ease;}
+.page.on{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── BOTTOM NAV ── */
+.bnav{flex-shrink:0;background:var(--s1);border-top:1px solid var(--border);height:var(--nav);display:flex;z-index:200;}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--text3);font-size:10px;font-weight:500;border-top:2px solid transparent;transition:all .15s;user-select:none;padding:0 2px;}
+.bni .bi{font-size:19px;line-height:1;}
+.bni.on{color:var(--fire);border-top-color:var(--fire);background:rgba(255,77,28,.05);}
+
+/* ── SHARED ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:15px;}
+.ct{font-family:var(--ff-h);font-size:13px;letter-spacing:1px;margin-bottom:13px;display:flex;align-items:center;gap:7px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;font-family:var(--ff-b);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;}
+.btn-f{background:var(--fire);color:#fff;}.btn-f:hover{background:var(--fire2);}
+.btn-g{background:var(--s3);color:var(--text2);border:1px solid var(--border2);}.btn-g:hover{color:var(--text);}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:8px;}
+.btn-w{width:100%;}
+.tag{display:inline-block;font-family:var(--ff-m);font-size:9px;padding:2px 7px;border-radius:4px;}
+.tf{color:var(--fire);background:rgba(255,77,28,.12);border:1px solid rgba(255,77,28,.2);}
+.tc{color:var(--cyan);background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);}
+.tg{color:var(--gold);background:rgba(255,192,67,.1);border:1px solid rgba(255,192,67,.2);}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.st{font-family:var(--ff-h);font-size:19px;letter-spacing:1px;}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,var(--s2),var(--s3));border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:12px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;right:-30px;top:-30px;width:150px;height:150px;background:radial-gradient(circle,rgba(255,77,28,.15),transparent 70%);pointer-events:none;}
+.he{font-family:var(--ff-m);font-size:9px;color:var(--fire);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.ht{font-family:var(--ff-h);font-size:28px;letter-spacing:1px;line-height:1.1;margin-bottom:5px;}
+.ht span{color:var(--fire);}
+.hs{font-size:12px;color:var(--text2);line-height:1.5;}
+
+/* ── STATS ── */
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;}
+.sc2{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px;}
+.si{font-size:17px;margin-bottom:5px;}.sv{font-family:var(--ff-h);font-size:28px;line-height:1;}.sl{font-size:11px;color:var(--text2);margin-top:1px;}
+
+/* ── PROGRESS BARS ── */
+.pr{display:flex;align-items:center;gap:7px;margin-bottom:9px;}
+.pn{font-size:11px;color:var(--text2);min-width:100px;flex-shrink:0;}
+.pb{flex:1;height:5px;background:var(--s3);border-radius:3px;overflow:hidden;}
+.pf{height:100%;border-radius:3px;transition:width .8s ease;}
+.pp{font-family:var(--ff-m);font-size:9px;color:var(--text3);min-width:25px;text-align:right;}
+
+/* ── TASKS ── */
+.ti{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.ti:last-child{border-bottom:none;}
+.tc3{width:19px;height:19px;border:1.5px solid var(--border2);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .2s;color:transparent;}
+.ti.dn .tc3{background:var(--green);border-color:var(--green);color:#000;}
+.tt{font-size:12px;color:var(--text2);flex:1;line-height:1.3;}
+.ti.dn .tt{text-decoration:line-through;color:var(--text3);}
+.tp{font-family:var(--ff-m);font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(255,77,28,.12);color:var(--fire);flex-shrink:0;}
+
+/* ── BAR CHART ── */
+.bc{display:flex;align-items:flex-end;gap:5px;height:65px;padding-bottom:18px;}
+.bcb{flex:1;background:var(--fire);border-radius:4px 4px 0 0;opacity:.65;position:relative;transition:opacity .2s;min-height:4px;}
+.bcb:hover{opacity:1;}
+.bcb span{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-family:var(--ff-m);font-size:8px;color:var(--text3);white-space:nowrap;}
+
+/* ── SUBJECTS ── */
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.scard{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden;}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .2s;}
+.scard:hover{border-color:var(--border2);transform:translateY(-1px);}
+.scard:hover::before{opacity:1;}
+.sci{font-size:22px;margin-bottom:7px;}
+.scn{font-family:var(--ff-h);font-size:13px;letter-spacing:.5px;margin-bottom:2px;}
+.scm{font-family:var(--ff-m);font-size:9px;color:var(--text3);margin-bottom:9px;}
+.scp{height:3px;background:var(--s3);border-radius:2px;overflow:hidden;margin-bottom:3px;}
+.scf{height:100%;border-radius:2px;}
+.scpc{font-family:var(--ff-m);font-size:9px;color:var(--text3);}
+.bk{display:inline-flex;align-items:center;gap:5px;font-family:var(--ff-m);font-size:10px;color:var(--text3);cursor:pointer;background:none;border:none;margin-bottom:12px;transition:color .15s;}
+.bk:hover{color:var(--fire);}
+.tlist{display:flex;flex-direction:column;gap:7px;}
+.topi{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:11px 13px;cursor:pointer;transition:all .15s;}
+.topi:hover{border-color:var(--border2);background:var(--s2);}
+.tdot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;}
+.tdot.dn{background:rgba(0,229,160,.15);color:var(--green);}
+.tdot.td{background:var(--s3);color:var(--text3);}
+.tn{font-size:12px;color:var(--text);flex:1;}
+
+/* ── PRACTICE ── */
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px;}
+.mc{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px 10px;cursor:pointer;text-align:center;transition:all .18s;}
+.mc:hover{border-color:var(--cyan);box-shadow:0 0 18px rgba(0,212,255,.07);}
+.mci{font-size:26px;margin-bottom:7px;}
+.mcn{font-family:var(--ff-h);font-size:13px;letter-spacing:.5px;margin-bottom:3px;}
+.mcd{font-size:11px;color:var(--text3);line-height:1.4;}
+.qcard{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:11px;}
+.qm{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;align-items:center;}
+.qn{font-family:var(--ff-m);font-size:10px;color:var(--text3);margin-left:auto;}
+.qt{font-size:14px;line-height:1.7;color:var(--text);margin-bottom:16px;}
+.qt code{background:var(--s3);padding:1px 5px;border-radius:4px;font-family:var(--ff-m);font-size:12px;color:var(--cyan);}
+.opts{display:flex;flex-direction:column;gap:7px;}
+.opt{display:flex;align-items:flex-start;gap:9px;padding:11px 13px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;transition:all .15s;user-select:none;}
+.opt:hover{border-color:var(--purple);background:rgba(157,124,255,.05);}
+.opt.sel{border-color:var(--purple);background:rgba(157,124,255,.08);}
+.opt.ok{border-color:var(--green);background:rgba(0,229,160,.08);}
+.opt.no{border-color:var(--red);background:rgba(255,77,109,.07);}
+.ol{width:20px;height:20px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-family:var(--ff-m);font-size:10px;color:var(--text3);flex-shrink:0;}
+.otx{font-size:13px;color:var(--text2);line-height:1.5;flex:1;}
+.exp{display:none;background:var(--s2);border:1px solid rgba(0,229,160,.2);border-radius:9px;padding:13px;margin-top:9px;}
+.exp.on{display:block;}
+.exl{font-family:var(--ff-m);font-size:9px;color:var(--green);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+.ext{font-size:13px;color:var(--text2);line-height:1.6;}
+.qacts{display:flex;gap:7px;margin-top:4px;flex-wrap:wrap;}
+.qacts .btn{flex:1;min-width:80px;}
+.sbar{display:flex;gap:14px;align-items:center;background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:11px 14px;margin-top:9px;}
+.snum{font-family:var(--ff-h);font-size:22px;line-height:1;}
+.snl{font-family:var(--ff-m);font-size:9px;color:var(--text3);text-transform:uppercase;}
+.stip{font-size:11px;color:var(--text3);margin-left:auto;}
+
+/* ── PYQs ── */
+.frow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px;}
+.fb{font-family:var(--ff-m);font-size:10px;padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:var(--s1);color:var(--text2);cursor:pointer;transition:all .15s;}
+.fb.on{border-color:var(--gold);color:var(--gold);background:rgba(255,192,67,.07);}
+.pyq{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px;cursor:pointer;margin-bottom:7px;transition:all .15s;display:flex;gap:10px;}
+.pyq:hover{border-color:var(--gold);}
+.pyy{font-family:var(--ff-m);font-size:10px;background:rgba(255,192,67,.1);color:var(--gold);border:1px solid rgba(255,192,67,.2);padding:3px 7px;border-radius:6px;height:fit-content;flex-shrink:0;}
+.pyq-q{font-size:12px;color:var(--text);line-height:1.5;margin-bottom:5px;}
+.pyr{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+
+/* ── PLANNER ── */
+.ws{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px;}
+.dc{background:var(--s1);border:1px solid var(--border);border-radius:9px;padding:7px 3px;text-align:center;cursor:pointer;transition:all .15s;}
+.dc.td{border-color:var(--fire);background:rgba(255,77,28,.06);}
+.dc.lg{border-color:rgba(0,229,160,.3);background:rgba(0,229,160,.05);}
+.ddn{font-family:var(--ff-m);font-size:8px;color:var(--text3);text-transform:uppercase;}
+.dnum{font-family:var(--ff-h);font-size:16px;color:var(--text);line-height:1.1;}
+.dc.td .dnum{color:var(--fire);}
+.dh{font-family:var(--ff-m);font-size:9px;color:var(--text3);margin-top:1px;}
+.tline{position:relative;padding-left:22px;}
+.tline::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--border);}
+.tlr{position:relative;padding:9px 0;}
+.tldot{position:absolute;left:-18px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--s3);border:2px solid var(--border);}
+.tldot.dn{background:var(--fire);border-color:var(--fire);}
+.tldot.nw{background:var(--fire);border-color:var(--fire);box-shadow:0 0 0 3px rgba(255,77,28,.2);}
+.tln{font-family:var(--ff-h);font-size:13px;letter-spacing:.5px;}
+.tld{font-family:var(--ff-m);font-size:10px;color:var(--text3);margin:1px 0 5px;}
+.tlt{display:flex;flex-wrap:wrap;gap:4px;}
+.tltt{font-size:11px;color:var(--text2);background:var(--s2);border:1px solid var(--border);padding:2px 7px;border-radius:10px;}
+.tinput{flex:1;background:var(--s2);border:1px solid var(--border2);border-radius:9px;padding:9px 13px;color:var(--text);font-family:var(--ff-b);font-size:13px;outline:none;min-width:0;}
+.tinput::placeholder{color:var(--text3);}
+.tinput:focus{border-color:var(--fire);}
+.tir{display:flex;gap:7px;margin-top:11px;}
+
+/* ── NOTES ── */
+.nl{display:flex;flex-direction:column;gap:10px;}
+.nsp{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.nsph{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.nspt{font-family:var(--ff-h);font-size:12px;letter-spacing:.5px;text-transform:uppercase;}
+.nlist{overflow-y:auto;max-height:180px;}
+.nli{padding:9px 13px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
+.nli:hover{background:var(--s2);}
+.nli.on{background:rgba(255,77,28,.07);border-left:2px solid var(--fire);}
+.nlt{font-size:12px;font-weight:600;color:var(--text);}
+.nls{font-size:10px;color:var(--text3);margin-top:1px;}
+.nep{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;}
+.nti{font-family:var(--ff-h);font-size:20px;letter-spacing:.5px;background:none;border:none;color:var(--text);outline:none;width:100%;margin-bottom:9px;}
+.nti::placeholder{color:var(--text3);}
+.nsi{background:var(--s2);border:1px solid var(--border);color:var(--text2);padding:4px 9px;border-radius:7px;font-size:11px;font-family:var(--ff-b);outline:none;margin-bottom:12px;width:100%;}
+.nbi{background:none;border:none;color:var(--text2);font-family:var(--ff-b);font-size:13px;line-height:1.8;outline:none;resize:none;min-height:180px;width:100%;}
+.nbi::placeholder{color:var(--text3);}
+
+/* ── MOCK ── */
+.mgrd{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.mcard{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px;display:flex;gap:9px;}
+.mci2{font-size:20px;}
+.mcna{font-weight:600;font-size:12px;margin-bottom:2px;}
+.mcde{font-size:11px;color:var(--text3);line-height:1.4;}
+
+/* ── FORMULA ── */
+.fgrid{display:grid;grid-template-columns:1fr;gap:11px;}
+.fb2{background:var(--s3);border-radius:6px;padding:6px 11px;font-family:var(--ff-m);font-size:11px;color:var(--cyan);display:block;margin:3px 0 9px;word-break:break-all;}
+
+/* ── MORE MODAL ── */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:flex-end;}
+.ov.on{display:flex;}
+.ms{background:var(--s1);border-radius:18px 18px 0 0;width:100%;padding:14px;max-height:80vh;overflow-y:auto;animation:su .22s ease;}
+@keyframes su{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mh{width:38px;height:4px;background:var(--s3);border-radius:2px;margin:0 auto 13px;}
+
+/* ── OFFLINE BANNER ── */
+.offline-banner{display:none;background:rgba(255,77,28,.1);border-bottom:1px solid rgba(255,77,28,.2);padding:6px 14px;font-family:var(--ff-m);font-size:10px;color:var(--fire);text-align:center;letter-spacing:.5px;}
+.offline-banner.show{display:block;}
+
+/* ── LOADING SCREEN ── */
+#loading{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:16px;transition:opacity .4s;}
+#loading.hide{opacity:0;pointer-events:none;}
+.load-logo{font-family:var(--ff-h);font-size:42px;letter-spacing:2px;color:var(--text);}
+.load-logo span{color:var(--fire);}
+.load-sub{font-family:var(--ff-m);font-size:11px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;}
+.load-spinner{width:32px;height:32px;border:3px solid var(--s3);border-top-color:var(--fire);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── RESPONSIVE ── */
+@media(min-width:680px){
+  .sidebar{display:flex;}
+  .bnav{display:none;}
+  .cd-badge{display:block;}
+  .page{padding:18px 22px;}
+  .sg{grid-template-columns:repeat(4,1fr);}
+  .dc2{display:grid;grid-template-columns:1fr 300px;gap:12px;}
+  .sgrid{grid-template-columns:repeat(3,1fr);}
+  .fgrid{grid-template-columns:repeat(2,1fr);}
+  .nl{flex-direction:row;height:calc(100vh - 120px);}
+  .nsp{flex-shrink:0;width:200px;height:100%;display:flex;flex-direction:column;}
+  .nlist{max-height:none;flex:1;}
+  .nep{flex:1;min-height:0;}
+  .nbi{flex:1;min-height:0;}
+  .pn{min-width:130px;}
+  .ht{font-size:34px;}
+  .mgrd{grid-template-columns:repeat(4,1fr);}
+}
+@media(min-width:900px){.fgrid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:400px){.mgrid{grid-template-columns:1fr 1fr;}.sgrid{grid-template-columns:1fr;}}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="load-logo">GATE <span>⚡</span></div>
+  <div class="load-sub">Brahmastra · CS 2027</div>
+  <div class="load-spinner"></div>
+</div>
+
+<!-- SYNC BAR -->
+<div class="sync-bar" id="syncbar"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<div id="app" style="opacity:0;transition:opacity .4s">
+
+<!-- OFFLINE BANNER -->
+<div class="offline-banner" id="offline-banner">📵 You're offline — changes will sync when reconnected</div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">GATE <span>⚡</span> Brahmastra</div>
+  <div class="topbar-right">
+    <div class="xp-pill">✦ <span id="xpv">0</span> XP <span class="sep">|</span> 🔥<span id="stv" class="sr">0</span>d</div>
+    <div class="cd-badge" id="cdb"></div>
+    <div class="sync-dot" id="syncdot" title="Sync status"></div>
+  </div>
+</header>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="ngl">Overview</div>
+  <div class="ni on" data-p="dashboard" onclick="go('dashboard',this)"><span class="ic">⚡</span>Dashboard</div>
+  <div class="ni" data-p="subjects" onclick="go('subjects',this)"><span class="ic">📚</span>Subjects</div>
+  <div class="ngl">Practice</div>
+  <div class="ni" data-p="practice" onclick="go('practice',this)"><span class="ic">🎯</span>Practice</div>
+  <div class="ni" data-p="pyqs" onclick="go('pyqs',this)"><span class="ic">📜</span>PYQs</div>
+  <div class="ni" data-p="mock" onclick="go('mock',this)"><span class="ic">🧪</span>Mock Tests</div>
+  <div class="ngl">Organise</div>
+  <div class="ni" data-p="planner" onclick="go('planner',this)"><span class="ic">📅</span>Planner</div>
+  <div class="ni" data-p="notes" onclick="go('notes',this)"><span class="ic">📝</span>Notes</div>
+  <div class="ni" data-p="formula" onclick="go('formula',this)"><span class="ic">🧮</span>Formulas</div>
+  <div style="flex:1"></div>
+  <div class="scd"><div class="scd-d" id="cdd">—</div><div class="scd-l">Days to GATE 2027</div></div>
+</nav>
+
+<div class="content" id="cnt">
+
+<!-- DASHBOARD -->
+<div class="page on" id="page-dashboard">
+  <div class="hero">
+    <div class="he">// Your Command Centre</div>
+    <div class="ht">Crack <span>GATE CS</span> 2027</div>
+    <div class="hs">Track everything. Miss nothing. Synced everywhere.</div>
+  </div>
+  <div class="sg" id="sg"></div>
+  <div class="dc2">
+    <div>
+      <div class="card"><div class="ct">📊 Subject Progress</div><div id="dsp"></div></div>
+      <div class="card" style="margin-top:10px"><div class="ct">📈 Mock Trend</div><div class="bc" id="dc"></div></div>
+    </div>
+    <div class="card"><div class="ct">✅ Today's Tasks</div><div id="dtasks"></div><button class="btn btn-g btn-w btn-sm" style="margin-top:10px" onclick="go('planner',null)">+ Add Task</button></div>
+  </div>
+</div>
+
+<!-- SUBJECTS -->
+<div class="page" id="page-subjects">
+  <div id="sgw"><div class="sh"><div class="st">Subjects</div><span style="font-family:var(--ff-m);font-size:10px;color:var(--text3)">Tap to explore</span></div><div class="sgrid" id="sgg"></div></div>
+  <div id="sdw" style="display:none"></div>
+</div>
+
+<!-- PRACTICE -->
+<div class="page" id="page-practice">
+  <div class="sh"><div class="st">Practice</div></div>
+  <div id="ms2">
+    <div class="mgrid">
+      <div class="mc" onclick="startQ()"><div class="mci">🎯</div><div class="mcn">Topic-wise</div><div class="mcd">One subject at a time</div></div>
+      <div class="mc" onclick="startQ()"><div class="mci">📜</div><div class="mcn">PYQ Practice</div><div class="mcd">Real exam questions</div></div>
+      <div class="mc" onclick="startQ()"><div class="mci">🎲</div><div class="mcn">Random Mix</div><div class="mcd">All subjects shuffled</div></div>
+    </div>
+    <div class="card"><div class="ct">📌 Scoring System</div><div style="font-size:13px;color:var(--text2);line-height:1.7">GATE uses <strong style="color:var(--fire)">+3/−1</strong> for 1-mark and <strong style="color:var(--fire)">+2/−0.67</strong> for 2-mark Qs. Accuracy beats speed.</div></div>
+  </div>
+  <div id="qw" style="display:none">
+    <div style="font-family:var(--ff-m);font-size:10px;color:var(--text3);margin-bottom:9px" id="qprog"></div>
+    <div class="qcard" id="qcard"></div>
+    <div class="qacts">
+      <button class="btn btn-f" id="subbtn" onclick="subAns()">Submit</button>
+      <button class="btn btn-g" id="nxtbtn" onclick="nxtQ()" style="display:none">Next →</button>
+      <button class="btn btn-g" onclick="endQ()" style="margin-left:auto">End</button>
+    </div>
+    <div class="sbar">
+      <div><div class="snum" style="color:var(--green)" id="scor">0</div><div class="snl">Correct</div></div>
+      <div><div class="snum" style="color:var(--red)" id="swrg">0</div><div class="snl">Wrong</div></div>
+      <div class="stip">+3 / −1</div>
+    </div>
+  </div>
+</div>
+
+<!-- PYQs -->
+<div class="page" id="page-pyqs">
+  <div class="sh"><div class="st">PYQs</div></div>
+  <div class="frow" id="pyqf"></div>
+  <div id="pyql"></div>
+</div>
+
+<!-- MOCK -->
+<div class="page" id="page-mock">
+  <div class="sh"><div class="st">Mock Tests</div></div>
+  <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">Full 3-hr, 65-Q simulations. Timed. No pauses. Track your score trend.</div>
+  <div class="mgrd">
+    <div class="mcard"><div class="mci2">⏱️</div><div><div class="mcna">Full Mock (3 hrs)</div><div class="mcde">65 Qs · Full simulation</div></div></div>
+    <div class="mcard"><div class="mci2">⚡</div><div><div class="mcna">Mini Mock (1 hr)</div><div class="mcde">25 Qs · Quick daily test</div></div></div>
+    <div class="mcard"><div class="mci2">📋</div><div><div class="mcna">Subject Mock</div><div class="mcde">20 Qs · Single subject</div></div></div>
+    <div class="mcard"><div class="mci2">📊</div><div><div class="mcna">Weak Area Test</div><div class="mcde">Auto-picks wrong topics</div></div></div>
+  </div>
+  <button class="btn btn-f" onclick="logMock()">+ Log Mock Score</button>
+  <div class="card" style="margin-top:12px;max-width:460px">
+    <div class="ct">📈 Score Trend</div>
+    <div class="bc" id="mch"></div>
+    <div style="font-family:var(--ff-m);font-size:10px;color:var(--text3);margin-top:20px" id="mem">No mocks logged yet.</div>
+  </div>
+</div>
+
+<!-- PLANNER -->
+<div class="page" id="page-planner">
+  <div class="sh"><div class="st">Planner</div></div>
+  <div class="card" style="margin-bottom:11px">
+    <div class="ct">📅 This Week</div>
+    <div class="ws" id="wstrip"></div>
+    <button class="btn btn-g btn-sm" onclick="logHrs()">+ Log Today's Hours</button>
+  </div>
+  <div style="display:grid;gap:11px">
+    <div class="card"><div class="ct">✅ Tasks</div><div id="atasks"></div>
+      <div class="tir"><input class="tinput" id="tin" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTask()"><button class="btn btn-f btn-sm" onclick="addTask()">Add</button></div>
+    </div>
+    <div class="card"><div class="ct">🗺️ Phase Roadmap</div><div class="tline" id="tline"></div></div>
+  </div>
+</div>
+
+<!-- NOTES -->
+<div class="page" id="page-notes">
+  <div class="sh"><div class="st">Notes</div><button class="btn btn-f btn-sm" onclick="addNote()">+ New</button></div>
+  <div class="nl">
+    <div class="nsp">
+      <div class="nsph"><div class="nspt">All Notes</div></div>
+      <div class="nlist" id="nlist"></div>
+    </div>
+    <div class="nep">
+      <input class="nti" id="ntitle" placeholder="Note title…" oninput="saveNote()">
+      <select class="nsi" id="nsubj" onchange="saveNote()">
+        <option value="">Subject…</option>
+        <option>Algorithms & DS</option><option>Operating Systems</option><option>DBMS</option>
+        <option>Computer Networks</option><option>COA</option><option>Theory of Computation</option>
+        <option>Compiler Design</option><option>Digital Logic</option>
+        <option>Discrete Mathematics</option><option>Engineering Mathematics</option><option>General Aptitude</option>
+      </select>
+      <textarea class="nbi" id="nbody" placeholder="Write key concepts, formulas, tricks, shortcuts…" oninput="saveNote()"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULAS -->
+<div class="page" id="page-formula">
+  <div class="sh"><div class="st">Formula Sheet</div></div>
+  <div class="fgrid" id="fgrid"></div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /layout -->
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <div class="bni on" data-p="dashboard" onclick="go('dashboard',this)"><div class="bi">⚡</div>Home</div>
+  <div class="bni" data-p="subjects" onclick="go('subjects',this)"><div class="bi">📚</div>Subjects</div>
+  <div class="bni" data-p="practice" onclick="go('practice',this)"><div class="bi">🎯</div>Practice</div>
+  <div class="bni" data-p="planner" onclick="go('planner',this)"><div class="bi">📅</div>Planner</div>
+  <div class="bni" data-p="more" onclick="showMore()"><div class="bi">⋯</div>More</div>
+</nav>
+</div><!-- /app -->
+
+<!-- MORE MODAL -->
+<div class="ov" id="mov" onclick="if(event.target===this)closeMore()">
+  <div class="ms">
+    <div class="mh"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px">
+      <div class="mc" onclick="go('pyqs',null);closeMore()"><div class="mci">📜</div><div class="mcn">PYQs</div></div>
+      <div class="mc" onclick="go('mock',null);closeMore()"><div class="mci">🧪</div><div class="mcn">Mocks</div></div>
+      <div class="mc" onclick="go('notes',null);closeMore()"><div class="mci">📝</div><div class="mcn">Notes</div></div>
+      <div class="mc" onclick="go('formula',null);closeMore()"><div class="mci">🧮</div><div class="mcn">Formulas</div></div>
+    </div>
+    <div style="text-align:center;font-family:var(--ff-m);font-size:10px;color:var(--text3)">Days to GATE 2027: <span id="mcd" style="color:var(--fire)">—</span></div>
+  </div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAo8bZf1wgw_FzaeXvHYnjrHR0MFzbh178",
+  authDomain: "gate-brahmastra.firebaseapp.com",
+  databaseURL: "https://gate-brahmastra-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "gate-brahmastra",
+  storageBucket: "gate-brahmastra.firebasestorage.app",
+  messagingSenderId: "665537706223",
+  appId: "1:665537706223:web:d1b9ed1d7ed19a6929031a"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getDatabase(fbApp);
+const USER_KEY = 'sid'; // single user key — change if multi-user needed
+const dbRef = ref(db, `users/${USER_KEY}`);
+
+// ── DEBOUNCED SAVE TO FIREBASE ──
+let saveTimer = null;
+window.fbSave = function(data) {
+  setSyncStatus('syncing');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await set(dbRef, { ...data, lastUpdated: Date.now() });
+      setSyncStatus('synced');
+      showToast('✓ Synced to cloud');
+    } catch(e) {
+      setSyncStatus('error');
+      showToast('⚠ Sync failed — saved locally');
+      console.error('Firebase save error:', e);
+    }
+  }, 1200); // debounce 1.2s
+};
+
+// ── LOAD FROM FIREBASE ON START ──
+window.fbLoad = async function() {
+  try {
+    setSyncStatus('syncing');
+    const snap = await get(dbRef);
+    if (snap.exists()) {
+      const cloud = snap.val();
+      delete cloud.lastUpdated;
+      // merge cloud into local state
+      Object.assign(window.S, cloud);
+      try { localStorage.setItem('gbv4', JSON.stringify(window.S)); } catch(e) {}
+    }
+    setSyncStatus('synced');
+  } catch(e) {
+    setSyncStatus('error');
+    console.warn('Firebase load failed, using local data:', e);
+  }
+};
+
+// ── REAL-TIME LISTENER (sync across devices) ──
+onValue(dbRef, (snap) => {
+  if (!snap.exists()) return;
+  const cloud = snap.val();
+  const cloudTime = cloud.lastUpdated || 0;
+  // Only apply if cloud is newer than our last save
+  if (cloudTime > (window._lastLocalSave || 0) + 2000) {
+    delete cloud.lastUpdated;
+    Object.assign(window.S, cloud);
+    try { localStorage.setItem('gbv4', JSON.stringify(window.S)); } catch(e) {}
+    rdash(); // re-render dashboard
+    showToast('🔄 Synced from another device');
+  }
+}, { onlyOnce: false });
+
+window.fbLoaded = true;
+};
+</script>
+
+<script>
+/* ══════════════
+   DATA
+══════════════ */
+const SUBJS=[
+  {id:'algo',name:'Algorithms & DS',icon:'⚡',wt:'10–15 marks',col:'#ff4d1c',topics:['Time & Space Complexity','Sorting Algorithms','Graph Algorithms (BFS/DFS)','Shortest Paths (Dijkstra, Floyd)','Dynamic Programming','Greedy Algorithms','Divide & Conquer','Trees (BST, AVL, Heap)','Hashing','String Algorithms']},
+  {id:'os',name:'Operating Systems',icon:'💻',wt:'8–12 marks',col:'#9d7cff',topics:['Process Scheduling','Memory Management','Virtual Memory & Page Replacement','File Systems','Deadlocks','Synchronization','I/O Systems','IPC']},
+  {id:'dbms',name:'DBMS',icon:'🗄️',wt:'7–10 marks',col:'#00d4ff',topics:['ER Model & Relational Algebra','SQL (Joins, Subqueries)','Normalization (1NF–BCNF)','Transactions & ACID','Concurrency Control','Indexing (B/B+ trees)','Query Optimization']},
+  {id:'cn',name:'Computer Networks',icon:'🌐',wt:'7–10 marks',col:'#00e5a0',topics:['OSI & TCP/IP Models','Data Link Layer','IP Addressing & Subnetting','Routing Algorithms','TCP/UDP','Application Protocols','Error Detection','Network Security']},
+  {id:'coa',name:'COA',icon:'🔧',wt:'7–10 marks',col:'#ffc043',topics:['Number Representation','Boolean Algebra','Combinational Circuits','Sequential Circuits','CPU Design & ISA','Pipelining','Memory Hierarchy (Cache)','I/O Organization']},
+  {id:'toc',name:'Theory of Computation',icon:'🔁',wt:'6–8 marks',col:'#ff6eb0',topics:['DFA & NFA','Regular Expressions','Context-Free Grammars','Pushdown Automata','Turing Machines','Decidability','Pumping Lemma','Complexity (P, NP)']},
+  {id:'cd',name:'Compiler Design',icon:'⚙️',wt:'4–6 marks',col:'#8b5cf6',topics:['Lexical Analysis','CFG & Parsing','LL & LR Parsers','Syntax Directed Translation','Intermediate Code','Code Optimization','Symbol Tables','Type Checking']},
+  {id:'dl',name:'Digital Logic',icon:'💡',wt:'4–6 marks',col:'#14b8a6',topics:['Number Systems','Boolean Algebra','K-Map','Combinational Circuits','Sequential Circuits','Adders & MUX','Counters & Registers']},
+  {id:'dm',name:'Discrete Mathematics',icon:'∑',wt:'8–12 marks',col:'#f97316',topics:['Set Theory & Relations','Functions & Proofs','Propositional Logic','Graph Theory','Trees & Spanning Trees','Counting & Combinatorics','Probability','Recurrence Relations']},
+  {id:'em',name:'Engineering Maths',icon:'∫',wt:'8–10 marks',col:'#06b6d4',topics:['Linear Algebra (Eigenvalues)','Calculus','Probability & Statistics','Differential Equations','Numerical Methods']},
+  {id:'ga',name:'General Aptitude',icon:'🧩',wt:'15 marks (fixed)',col:'#a78bfa',topics:['Verbal Ability','Reading Comprehension','Sentence Correction','Critical Reasoning','Numerical Computation','Data Interpretation','Logical Reasoning']},
+];
+
+const PYQS=[
+  {yr:2024,subj:'Algorithms & DS',q:'Time complexity of building a heap from n elements?',opts:['O(n log n)','O(n)','O(log n)','O(n²)'],ans:1,m:1,exp:'Building a heap via heapify is O(n). Most nodes are near leaves, so total work converges — not O(n log n) as commonly assumed.'},
+  {yr:2024,subj:'OS',q:"Which page replacement algorithm suffers from Belady's anomaly?",opts:['LRU','Optimal','FIFO','LFU'],ans:2,m:1,exp:'FIFO is not a stack algorithm, so more frames can paradoxically increase page faults. LRU and Optimal are immune.'},
+  {yr:2023,subj:'DBMS',q:'Which normal form eliminates partial dependencies?',opts:['1NF','2NF','3NF','BCNF'],ans:1,m:1,exp:'2NF removes partial dependencies. 3NF further removes transitive dependencies.'},
+  {yr:2023,subj:'Computer Networks',q:'Bits used for source IP address in IPv4 header?',opts:['8 bits','16 bits','32 bits','64 bits'],ans:2,m:1,exp:'IPv4 uses 32-bit addresses for both source and destination.'},
+  {yr:2022,subj:'Theory of Computation',q:'Language accepted by PDA but NOT finite automaton?',opts:['aⁿbⁿ (n≥0)','(ab)*','a*b*','(a|b)*'],ans:0,m:1,exp:"aⁿbⁿ is context-free — requires counting which FAs cannot do. PDAs use their stack to match a's with b's."},
+  {yr:2022,subj:'COA',q:'Direct-mapped cache: 64 blocks, 16B block, 20-bit addr. Tag bits?',opts:['8','10','11','12'],ans:1,m:2,exp:'Offset=log₂(16)=4, Index=log₂(64)=6, Tag=20−4−6=10 bits.'},
+  {yr:2021,subj:'Discrete Mathematics',q:'Functions from a 3-element set to a 2-element set?',opts:['6','8','9','12'],ans:1,m:1,exp:'Each of 3 elements independently maps to 2 choices → 2³=8.'},
+  {yr:2021,subj:'Algorithms & DS',q:'Worst-case time complexity of QuickSort?',opts:['O(n log n)','O(n)','O(n²)','O(log n)'],ans:2,m:1,exp:'O(n²) when pivot is always min/max. Average case is O(n log n).'},
+];
+
+const FORMS=[
+  {s:'Algorithms',c:'#ff4d1c',items:[{n:'Master Theorem',f:'T(n)=aT(n/b)+f(n)'},{n:'Heap Build',f:'O(n)'},{n:'Floyd-Warshall',f:'O(V³)'},{n:'Dijkstra (heap)',f:'O((V+E)logV)'}]},
+  {s:'COA',c:'#ffc043',items:[{n:'Cache Hit Time',f:'T=h·Tc+(1-h)·Tm'},{n:'CPI',f:'Σ(frac_i × cycles_i)'},{n:"Amdahl's Law",f:'S=1/(1-P+P/N)'}]},
+  {s:'DBMS',c:'#00d4ff',items:[{n:'2NF',f:'No partial dependency'},{n:'3NF',f:'No transitive dependency'},{n:'BCNF',f:'Every determinant = super key'}]},
+  {s:'Networks',c:'#00e5a0',items:[{n:'BDP',f:'BW × RTT'},{n:'Hamming',f:'d_min ≥ t+1 for detection'},{n:'Hosts',f:'2^(host_bits) − 2'}]},
+  {s:'OS',c:'#9d7cff',items:[{n:'TAT',f:'Completion − Arrival'},{n:'Waiting Time',f:'TAT − Burst'},{n:'EAT (paging)',f:'h·m+(1-h)·fault'}]},
+  {s:'Discrete Math',c:'#f97316',items:[{n:'C(n,r)',f:'n!/(r!(n-r)!)'},{n:'Pigeonhole',f:'⌈n/k⌉ in one box'},{n:'Handshaking',f:'Σdeg(v)=2|E|'}]},
+];
+
+const PHASES=[
+  {n:'Phase 1 · Foundation',d:'Mar–May 2026',tags:['Eng. Maths','Discrete Maths','Digital Logic'],s:'now'},
+  {n:'Phase 2 · Core CS',d:'Jun–Sep 2026',tags:['Algorithms','OS','DBMS','CN','COA'],s:'future'},
+  {n:'Phase 3 · TOC + CD',d:'Oct 2026',tags:['TOC','Compiler Design'],s:'future'},
+  {n:'Phase 4 · PYQ Blitz',d:'Nov–Dec 2026',tags:['All Subjects — PYQs only'],s:'future'},
+  {n:'Phase 5 · Full Mocks',d:'Jan 2027',tags:['Weekly full mocks','Weak area revision'],s:'future'},
+];
+
+/* ══════════════
+   STATE
+══════════════ */
+window.S={xp:0,streak:0,topicsDone:0,qsSolved:0,hrs:0,correct:0,wrong:0,
+  sp:{},tasks:[
+    {id:1,text:'Study Recursion & Master Theorem',done:false,tag:'Algo'},
+    {id:2,text:'Solve 5 OS scheduling PYQs',done:false,tag:'OS'},
+    {id:3,text:'Linear Algebra — rank & eigenvalues',done:false,tag:'Maths'},
+  ],
+  notes:[{id:1,title:'Master Theorem',subj:'Algorithms & DS',body:'T(n)=aT(n/b)+f(n)\n\nCase 1: f(n) < n^log_b(a) → T(n)=Θ(n^log_b a)\nCase 2: f(n) = Θ(n^log_b a) → T(n)=Θ(n^log_b a·log n)\nCase 3: f(n) > n^log_b(a) → T(n)=Θ(f(n))'}],
+  cn:0,mockScores:[],studyLog:{}};
+
+window._lastLocalSave = 0;
+
+function lsLoad(){try{const d=localStorage.getItem('gbv4');if(d)Object.assign(window.S,JSON.parse(d));}catch(e){}}
+function lsSave(){try{localStorage.setItem('gbv4',JSON.stringify(window.S));window._lastLocalSave=Date.now();}catch(e){}}
+function save(){lsSave();if(window.fbSave)window.fbSave(window.S);}
+
+/* ══════════════
+   SYNC STATUS
+══════════════ */
+function setSyncStatus(status){
+  const dot=document.getElementById('syncdot');
+  const bar=document.getElementById('syncbar');
+  if(!dot)return;
+  dot.className='sync-dot '+status;
+  bar.className='sync-bar '+status;
+  if(status==='synced'){setTimeout(()=>{bar.className='sync-bar';},2000);}
+}
+
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ══════════════
+   NAVIGATION
+══════════════ */
+function go(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni,.bni').forEach(n=>n.classList.remove('on'));
+  const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('on');
+  document.getElementById('cnt').scrollTop=0;
+  document.querySelectorAll('[data-p="'+page+'"]').forEach(n=>n.classList.add('on'));
+  if(el)el.classList.add('on');
+  if(page==='dashboard')rdash();
+  if(page==='subjects')rsubjs();
+  if(page==='pyqs')rpyqs();
+  if(page==='planner')rplanner();
+  if(page==='notes')rnotes();
+  if(page==='formula')rformulas();
+}
+function showMore(){document.getElementById('mov').classList.add('on');}
+function closeMore(){document.getElementById('mov').classList.remove('on');}
+
+/* ══════════════
+   COUNTDOWN
+══════════════ */
+function initCD(){
+  const d=Math.max(0,Math.floor((new Date('2027-02-01')-new Date())/86400000));
+  ['cdd','mcd'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=d;});
+  const cb=document.getElementById('cdb');if(cb)cb.textContent=d+' days';
+}
+
+/* ══════════════
+   OFFLINE DETECTION
+══════════════ */
+function checkOnline(){
+  const b=document.getElementById('offline-banner');
+  if(!navigator.onLine){b.classList.add('show');setSyncStatus('error');}
+  else{b.classList.remove('show');}
+}
+window.addEventListener('online',()=>{checkOnline();if(window.fbSave)window.fbSave(window.S);showToast('🌐 Back online — syncing...');});
+window.addEventListener('offline',()=>{checkOnline();showToast('📵 Offline mode — saving locally');});
+
+/* ══════════════
+   DASHBOARD
+══════════════ */
+function rdash(){
+  const S=window.S;
+  document.getElementById('xpv').textContent=S.xp;
+  document.getElementById('stv').textContent=S.streak;
+  document.getElementById('sg').innerHTML=[
+    {ic:'📖',v:S.topicsDone,l:'Topics Done'},{ic:'🧠',v:S.qsSolved,l:'Qs Solved'},
+    {ic:'⏱️',v:parseFloat(S.hrs||0).toFixed(1),l:'Hours Studied'},
+    {ic:'🎯',v:(S.qsSolved>0?Math.round(S.correct/S.qsSolved*100):0)+'%',l:'Accuracy'},
+  ].map(x=>`<div class="sc2"><div class="si">${x.ic}</div><div class="sv">${x.v}</div><div class="sl">${x.l}</div></div>`).join('');
+  document.getElementById('dsp').innerHTML=SUBJS.map(s=>`
+    <div class="pr">
+      <div class="pn">${s.icon} ${s.name.length>13?s.name.slice(0,13)+'…':s.name}</div>
+      <div class="pb"><div class="pf" style="width:${S.sp[s.id]||0}%;background:${s.col}"></div></div>
+      <div class="pp">${S.sp[s.id]||0}%</div>
+    </div>`).join('');
+  document.getElementById('dtasks').innerHTML=S.tasks.slice(0,4).map(t=>`
+    <div class="ti ${t.done?'dn':''}" onclick="togTask(${t.id})">
+      <div class="tc3">${t.done?'✓':''}</div>
+      <div class="tt">${t.text}</div>
+      <div class="tp">${t.tag}</div>
+    </div>`).join('');
+  rChart('dc',S.mockScores,'M');
+}
+
+function rChart(id,scores,pfx){
+  const el=document.getElementById(id);if(!el)return;
+  if(!scores||!scores.length){el.innerHTML='<div style="font-family:var(--ff-m);font-size:10px;color:var(--text3);align-self:center;padding-bottom:18px">No data yet</div>';return;}
+  const mx=Math.max(...scores,1);
+  el.innerHTML=scores.map((s,i)=>`<div class="bcb" style="height:${Math.round(s/mx*100)}%" title="${pfx}${i+1}: ${s}"><span>${pfx}${i+1}</span></div>`).join('');
+}
+
+function togTask(id){
+  const t=window.S.tasks.find(t=>t.id===id);if(!t)return;
+  t.done=!t.done;if(t.done){window.S.xp+=10;updateStreak();}
+  save();rdash();ratasks();
+}
+
+function updateStreak(){
+  const today=new Date().toISOString().slice(0,10);
+  if(window.S.lastActiveDay!==today){window.S.lastActiveDay=today;window.S.streak=(window.S.streak||0)+1;}
+}
+
+/* ══════════════
+   SUBJECTS
+══════════════ */
+function rsubjs(){
+  document.getElementById('sgw').style.display='block';
+  document.getElementById('sdw').style.display='none';
+  document.getElementById('sgg').innerHTML=SUBJS.map(s=>`
+    <div class="scard" onclick="showS('${s.id}')" style="--c:${s.col}">
+      <style>.scard[onclick*="${s.id}"]::before{background:${s.col}}</style>
+      <div class="sci">${s.icon}</div><div class="scn">${s.name}</div>
+      <div class="scm">${s.wt} · ${s.topics.length} topics</div>
+      <div class="scp"><div class="scf" style="width:${window.S.sp[s.id]||0}%;background:${s.col}"></div></div>
+      <div class="scpc">${window.S.sp[s.id]||0}% complete</div>
+    </div>`).join('');
+}
+
+function showS(id){
+  const s=SUBJS.find(s=>s.id===id);
+  document.getElementById('sgw').style.display='none';
+  const dw=document.getElementById('sdw');dw.style.display='block';
+  const done=Math.round((window.S.sp[id]||0)/100*s.topics.length);
+  dw.innerHTML=`
+    <button class="bk" onclick="rsubjs()">← All Subjects</button>
+    <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:15px">
+      <div style="font-size:36px">${s.icon}</div>
+      <div><div style="font-family:var(--ff-h);font-size:22px;letter-spacing:1px">${s.name}</div>
+      <span class="tag tf" style="margin-top:4px;display:inline-block">${s.wt}</span>
+      <div style="font-size:11px;color:var(--text3);margin-top:5px">${done}/${s.topics.length} topics done</div></div>
+    </div>
+    <div class="tlist">${s.topics.map((t,i)=>{
+      const isDone=i<Math.floor((window.S.sp[id]||0)/100*s.topics.length);
+      return `<div class="topi" onclick="togTopic('${id}',${i},${s.topics.length})">
+        <div class="tdot ${isDone?'dn':'td'}">${isDone?'✓':'○'}</div>
+        <div class="tn">${t}</div><span style="color:var(--text3);font-size:12px">›</span>
+      </div>`;
+    }).join('')}</div>`;
+}
+
+function togTopic(sid,idx,total){
+  const cur=window.S.sp[sid]||0,was=Math.floor(cur/100*total);
+  const nw=idx<was?was-1:was+1;
+  window.S.sp[sid]=Math.round(Math.max(0,Math.min(nw,total))/total*100);
+  window.S.topicsDone=Object.values(window.S.sp).reduce((a,p)=>a+Math.round(p/100*(SUBJS.find(s=>s.id===Object.keys(window.S.sp)[Object.values(window.S.sp).indexOf(p)])?.topics.length||1)),0);
+  window.S.xp+=15;updateStreak();save();showS(sid);
+}
+
+/* ══════════════
+   QUIZ
+══════════════ */
+let Q={qs:[],idx:0,sel:null,done:false};
+function startQ(){
+  document.getElementById('ms2').style.display='none';
+  document.getElementById('qw').style.display='block';
+  Q.qs=[...PYQS].sort(()=>Math.random()-.5);
+  Q.idx=0;Q.sel=null;Q.done=false;window.S.correct=0;window.S.wrong=0;upSc();rQ();
+}
+function rQ(){
+  const q=Q.qs[Q.idx];if(!q){endQ();return;}
+  document.getElementById('qprog').textContent=`Question ${Q.idx+1} of ${Q.qs.length}`;
+  document.getElementById('qcard').innerHTML=`
+    <div class="qm"><span class="tag tc">${q.subj}</span><span class="tag tg">GATE ${q.yr}</span>
+    <span class="tag" style="color:var(--text3);background:var(--s3)">${q.m}M</span>
+    <span class="qn">Q${Q.idx+1}/${Q.qs.length}</span></div>
+    <div class="qt">${q.q}</div>
+    <div class="opts">${q.opts.map((o,i)=>`
+      <div class="opt" id="o${i}" onclick="selO(${i})">
+        <div class="ol">${String.fromCharCode(65+i)}</div><div class="otx">${o}</div>
+      </div>`).join('')}</div>
+    <div class="exp" id="expbox"><div class="exl">💡 Explanation</div><div class="ext">${q.exp}</div></div>`;
+  Q.sel=null;Q.done=false;
+  document.getElementById('subbtn').style.display='inline-flex';
+  document.getElementById('nxtbtn').style.display='none';
+}
+function selO(i){if(Q.done)return;Q.sel=i;document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));document.getElementById('o'+i).classList.add('sel');}
+function subAns(){
+  if(Q.sel===null){showToast('⚠ Pick an option first!');return;}
+  const q=Q.qs[Q.idx];Q.done=true;const ok=Q.sel===q.ans;
+  document.getElementById('o'+Q.sel).classList.add(ok?'ok':'no');
+  if(!ok)document.getElementById('o'+q.ans).classList.add('ok');
+  document.getElementById('expbox').classList.add('on');
+  if(ok){window.S.correct++;window.S.xp+=5;}else window.S.wrong++;
+  window.S.qsSolved++;updateStreak();upSc();save();
+  document.getElementById('subbtn').style.display='none';
+  document.getElementById('nxtbtn').style.display='inline-flex';
+}
+function nxtQ(){Q.idx++;if(Q.idx>=Q.qs.length){endQ();return;}rQ();}
+function endQ(){document.getElementById('qw').style.display='none';document.getElementById('ms2').style.display='block';rdash();}
+function upSc(){document.getElementById('scor').textContent=window.S.correct;document.getElementById('swrg').textContent=window.S.wrong;document.getElementById('xpv').textContent=window.S.xp;}
+
+/* ══════════════
+   PYQs
+══════════════ */
+let pf='All';
+function rpyqs(){
+  const ss=['All',...new Set(PYQS.map(p=>p.subj))];
+  document.getElementById('pyqf').innerHTML=ss.map(s=>`<div class="fb ${s===pf?'on':''}" onclick="spf('${s}')">${s}</div>`).join('');
+  const list=pf==='All'?PYQS:PYQS.filter(p=>p.subj===pf);
+  document.getElementById('pyql').innerHTML=list.map((p,i)=>`
+    <div class="pyq" onclick="jpyq(${PYQS.indexOf(p)})">
+      <div class="pyy">GATE ${p.yr}</div>
+      <div style="flex:1;min-width:0"><div class="pyq-q">${p.q}</div>
+      <div class="pyr"><span class="tag tc">${p.subj}</span><span style="font-family:var(--ff-m);font-size:9px;color:var(--text3)">${p.m}M</span></div></div>
+    </div>`).join('');
+}
+function spf(f){pf=f;rpyqs();}
+function jpyq(i){
+  go('practice',document.querySelector('[data-p="practice"]'));
+  Q.qs=[PYQS[i]];Q.idx=0;Q.sel=null;Q.done=false;window.S.correct=0;window.S.wrong=0;upSc();
+  document.getElementById('ms2').style.display='none';
+  document.getElementById('qw').style.display='block';rQ();
+}
+
+/* ══════════════
+   MOCK
+══════════════ */
+function logMock(){
+  const s=prompt('Enter your mock score (0–100):');
+  if(s&&!isNaN(s)&&s>=0&&s<=100){
+    window.S.mockScores.push(parseFloat(s));
+    save();rChart('mch',window.S.mockScores,'M');
+    document.getElementById('mem').style.display='none';
+    showToast('✓ Mock score saved!');
+  }
+}
+
+/* ══════════════
+   PLANNER
+══════════════ */
+function rplanner(){
+  const now=new Date(),days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let h='';
+  for(let i=-3;i<=3;i++){
+    const d=new Date(now);d.setDate(d.getDate()+i);
+    const k=d.toISOString().slice(0,10),hrs=window.S.studyLog[k]||0;
+    h+=`<div class="dc ${i===0?'td':''} ${hrs>0?'lg':''}"><div class="ddn">${days[d.getDay()]}</div><div class="dnum">${d.getDate()}</div><div class="dh">${hrs?hrs+'h':'—'}</div></div>`;
+  }
+  document.getElementById('wstrip').innerHTML=h;
+  ratasks();
+  document.getElementById('tline').innerHTML=PHASES.map(p=>`
+    <div class="tlr"><div class="tldot ${p.s==='done'?'dn':p.s==='now'?'nw':''}"></div>
+    <div><div class="tln">${p.n}</div><div class="tld">${p.d}</div>
+    <div class="tlt">${p.tags.map(t=>`<span class="tltt">${t}</span>`).join('')}</div></div></div>`).join('');
+}
+function ratasks(){
+  const el=document.getElementById('atasks');if(!el)return;
+  el.innerHTML=window.S.tasks.map(t=>`
+    <div class="ti ${t.done?'dn':''}" onclick="togTask(${t.id})">
+      <div class="tc3">${t.done?'✓':''}</div><div class="tt">${t.text}</div><div class="tp">${t.tag}</div>
+    </div>`).join('');
+}
+function addTask(){
+  const inp=document.getElementById('tin'),txt=inp.value.trim();if(!txt)return;
+  window.S.tasks.push({id:Date.now(),text:txt,done:false,tag:'Study'});
+  inp.value='';save();ratasks();rdash();showToast('✓ Task added');
+}
+function logHrs(){
+  const h=prompt('Hours studied today:');
+  if(h&&!isNaN(h)&&h>0&&h<=24){
+    const k=new Date().toISOString().slice(0,10);
+    window.S.studyLog[k]=(parseFloat(window.S.studyLog[k]||0)+parseFloat(h)).toFixed(1);
+    window.S.hrs=(parseFloat(window.S.hrs||0)+parseFloat(h)).toFixed(1);
+    updateStreak();save();rplanner();rdash();showToast(`✓ +${h}h logged!`);
+  }
+}
+
+/* ══════════════
+   NOTES
+══════════════ */
+function rnotes(){
+  document.getElementById('nlist').innerHTML=window.S.notes.map((n,i)=>`
+    <div class="nli ${i===window.S.cn?'on':''}" onclick="openNote(${i})">
+      <div class="nlt">${n.title||'Untitled'}</div>
+      <div class="nls">${n.subj||'No subject'}</div>
+    </div>`).join('');
+  openNote(window.S.cn);
+}
+function openNote(i){
+  window.S.cn=i;const n=window.S.notes[i];if(!n)return;
+  document.getElementById('ntitle').value=n.title||'';
+  document.getElementById('nsubj').value=n.subj||'';
+  document.getElementById('nbody').value=n.body||'';
+  document.querySelectorAll('.nli').forEach((el,j)=>el.classList.toggle('on',j===i));
+}
+function addNote(){window.S.notes.unshift({id:Date.now(),title:'',subj:'',body:''});window.S.cn=0;save();rnotes();showToast('✓ New note created');}
+function saveNote(){
+  const n=window.S.notes[window.S.cn];if(!n)return;
+  n.title=document.getElementById('ntitle').value;
+  n.subj=document.getElementById('nsubj').value;
+  n.body=document.getElementById('nbody').value;
+  save();
+  const li=document.querySelectorAll('.nli')[window.S.cn];
+  if(li)li.querySelector('.nlt').textContent=n.title||'Untitled';
+}
+
+/* ══════════════
+   FORMULAS
+══════════════ */
+function rformulas(){
+  document.getElementById('fgrid').innerHTML=FORMS.map(f=>`
+    <div class="card"><div class="ct" style="color:${f.c}">${f.s}</div>
+    ${f.items.map(i=>`<div style="margin-bottom:10px"><div style="font-size:12px;color:var(--text2)">${i.n}</div><div class="fb2">${i.f}</div></div>`).join('')}
+    </div>`).join('');
+}
+
+/* ══════════════
+   INIT
+══════════════ */
+async function init(){
+  // 1. Load from localStorage immediately
+  lsLoad();
+  initCD();checkOnline();
+
+  // 2. Wait briefly for Firebase module to load, then fetch from cloud
+  let attempts=0;
+  while(!window.fbLoaded && attempts<20){
+    await new Promise(r=>setTimeout(r,200));
+    attempts++;
+  }
+
+  if(window.fbLoad){
+    await window.fbLoad();
+  }
+
+  // 3. Render everything
+  rdash();
+
+  // 4. Hide loading screen
+  setTimeout(()=>{
+    document.getElementById('loading').classList.add('hide');
+    document.getElementById('app').style.opacity='1';
+    setTimeout(()=>document.getElementById('loading').style.display='none',500);
+  },800);
+}
+
+// Register service worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('SW failed:',e));
+}
+
+init();
+</script>
+</body>
+</html>
